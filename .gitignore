@@ -1,0 +1,52 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/.env.local
+frontend/.env.*.local
+
+# Backend
+backend/**/target/
+backend/**/.classpath
+backend/**/.project
+backend/**/.settings/
+backend/**/.springBeans
+backend/**/application-local.properties
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-compose.override.yml
+
+# Secrets
+*.pem
+*.key
+*.crt
+.env
+secrets/
+
+# Build artifacts
+*.jar
+*.war
+*.ear
+
+# Test
+test-results/
+playwright-report/
+playwright/.cache/
+

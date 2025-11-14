@@ -1,0 +1,32 @@
+server:
+  port: 8087
+
+spring:
+  application:
+    name: reconcile-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/togglegopayments
+    username: togglegouser
+    password: togglegopass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: togglegouser
+    password: togglegopass
+    exchange: payments-exchange
+    listener:
+      simple:
+        default-requeue-rejected: false
+
+logging:
+  level:
+    root: INFO
+    com.togglegopayments: DEBUG
+  pattern:
+    json: true
+

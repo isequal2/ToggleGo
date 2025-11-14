@@ -1,0 +1,126 @@
+openapi: 3.0.0
+info:
+  title: ToggleGo Payments Admin Service API
+  version: 1.0.0
+  description: Administrative APIs for managing tenants, users, bank profiles, and mappings
+
+servers:
+  - url: http://localhost:8085/api/v1
+    description: Local development server
+
+paths:
+  /mappings:
+    post:
+      summary: Create a new bank mapping
+      tags:
+        - Mappings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - bankId
+                - mappingDefinition
+              properties:
+                bankId:
+                  type: string
+                  example: "bank-a"
+                mappingDefinition:
+                  type: string
+                  example: '{"fieldMappings": []}'
+      responses:
+        '201':
+          description: Mapping created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  bankId:
+                    type: string
+                  version:
+                    type: integer
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+
+  /mappings/{bankId}:
+    get:
+      summary: Get mappings for a bank
+      tags:
+        - Mappings
+      parameters:
+        - name: bankId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of mappings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    bankId:
+                      type: string
+                    version:
+                      type: integer
+                    isActive:
+                      type: boolean
+
+  /mappings/{bankId}/versions/{version}:
+    get:
+      summary: Get a specific mapping version
+      tags:
+        - Mappings
+      parameters:
+        - name: bankId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Mapping details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  bankId:
+                    type: string
+                  version:
+                    type: integer
+                  mappingDefinition:
+                    type: string
+                  isActive:
+                    type: boolean
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+

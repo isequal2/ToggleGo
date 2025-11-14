@@ -1,0 +1,46 @@
+replicaCount: 1
+
+image:
+  repository: togglegopayments
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+services:
+  ingest:
+    port: 8081
+  validation:
+    port: 8082
+  transform:
+    port: 8083
+  dispatch:
+    port: 8084
+  admin:
+    port: 8085
+  ack:
+    port: 8086
+  reconcile:
+    port: 8087
+  audit:
+    port: 8088
+  observability:
+    port: 8089
+
+postgresql:
+  enabled: true
+  auth:
+    database: togglegopayments
+    username: togglegouser
+    password: togglegopass
+
+rabbitmq:
+  enabled: true
+  auth:
+    username: togglegouser
+    password: togglegopass
+
+minio:
+  enabled: true
+  auth:
+    rootUser: minioadmin
+    rootPassword: minioadmin
+

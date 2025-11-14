@@ -1,0 +1,66 @@
+{
+  "bankId": "bank-a",
+  "mappingDefinition": {
+    "fieldMappings": [
+      {
+        "from": "CstmrCdtTrfInitn.GrpHdr.MsgId",
+        "to": "PaymentFile.Header.MessageId",
+        "required": true
+      },
+      {
+        "from": "CstmrCdtTrfInitn.GrpHdr.CreDtTm",
+        "to": "PaymentFile.Header.CreationDateTime",
+        "format": "yyyy-MM-dd'T'HH:mm:ss"
+      },
+      {
+        "from": "CstmrCdtTrfInitn.PmtInf.CdtTrfTxInf",
+        "to": "PaymentFile.Transactions",
+        "array": true
+      },
+      {
+        "from": "CstmrCdtTrfInitn.PmtInf.CdtTrfTxInf[].PmtId.EndToEndId",
+        "to": "PaymentFile.Transactions[].PaymentId"
+      },
+      {
+        "from": "CstmrCdtTrfInitn.PmtInf.CdtTrfTxInf[].Amt.InstdAmt",
+        "to": "PaymentFile.Transactions[].Amount",
+        "type": "decimal"
+      },
+      {
+        "from": "CstmrCdtTrfInitn.PmtInf.CdtTrfTxInf[].Cdtr.Nm",
+        "to": "PaymentFile.Transactions[].CreditorName"
+      },
+      {
+        "from": "CstmrCdtTrfInitn.PmtInf.CdtTrfTxInf[].CdtrAcct.Id.IBAN",
+        "to": "PaymentFile.Transactions[].CreditorAccount"
+      }
+    ],
+    "transformations": [
+      {
+        "field": "PaymentFile.Header.MessageId",
+        "type": "prefix",
+        "value": "BANK-A-"
+      },
+      {
+        "field": "PaymentFile.Transactions[].Amount",
+        "type": "format",
+        "format": "0.00"
+      }
+    ],
+    "validation": {
+      "requiredFields": [
+        "PaymentFile.Header.MessageId",
+        "PaymentFile.Transactions[].PaymentId",
+        "PaymentFile.Transactions[].Amount"
+      ],
+      "rules": [
+        {
+          "field": "PaymentFile.Transactions[].Amount",
+          "rule": "min",
+          "value": 0.01
+        }
+      ]
+    }
+  }
+}
+

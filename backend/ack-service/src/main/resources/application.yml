@@ -1,0 +1,36 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: ack-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/togglegopayments
+    username: togglegouser
+    password: togglegopass
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: togglegouser
+    password: togglegopass
+    exchange: payments-exchange
+
+storage:
+  minio:
+    endpoint: http://localhost:9000
+    access-key: minioadmin
+    secret-key: minioadmin
+  bucket-name: payments
+
+logging:
+  level:
+    root: INFO
+    com.togglegopayments: DEBUG
+  pattern:
+    json: true
+

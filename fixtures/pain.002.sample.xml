@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.002.001.10">
+  <CstmrPmtStsRpt>
+    <GrpHdr>
+      <MsgId>ACK-MSG-001-20240115</MsgId>
+      <CreDtTm>2024-01-15T10:35:00</CreDtTm>
+      <OrgnlGrpInfAndSts>
+        <OrgnlMsgId>MSG-001-20240115</OrgnlMsgId>
+        <OrgnlMsgNmId>pain.001.001.09</OrgnlMsgNmId>
+        <GrpSts>ACSP</GrpSts>
+      </OrgnlGrpInfAndSts>
+    </GrpHdr>
+    <OrgnlPmtInfAndSts>
+      <OrgnlPmtInfId>PMT-001</OrgnlPmtInfId>
+      <OrgnlNbOfTxs>2</OrgnlNbOfTxs>
+      <TxInfAndSts>
+        <StsId>STS-001</StsId>
+        <OrgnlEndToEndId>E2E-001</OrgnlEndToEndId>
+        <TxSts>ACSP</TxSts>
+      </TxInfAndSts>
+      <TxInfAndSts>
+        <StsId>STS-002</StsId>
+        <OrgnlEndToEndId>E2E-002</OrgnlEndToEndId>
+        <TxSts>ACSP</TxSts>
+      </TxInfAndSts>
+    </OrgnlPmtInfAndSts>
+  </CstmrPmtStsRpt>
+</Document>
+

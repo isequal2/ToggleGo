@@ -1,0 +1,101 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  backend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      
+      - name: Build with Maven
+        run: |
+          cd backend
+          mvn clean install -DskipTests
+      
+      - name: Run tests
+        run: |
+          cd backend
+          mvn test
+      
+      - name: Build Docker images
+        run: |
+          cd backend
+          for service in */; do
+            service_name=$(basename $service)
+            if [ -f "$service/Dockerfile" ]; then
+              docker build -t togglegopayments/${service_name}:latest -f $service/Dockerfile $service
+            fi
+          done
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+      
+      - name: Install dependencies
+        run: |
+          cd frontend
+          npm ci
+      
+      - name: Run tests
+        run: |
+          cd frontend
+          npm test
+      
+      - name: Build
+        run: |
+          cd frontend
+          npm run build
+      
+      - name: Build Docker image
+        run: |
+          cd frontend
+          docker build -t togglegopayments/frontend:latest .
+
+  deploy-staging:
+    needs: [backend-build, frontend-build]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/develop'
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Deploy to staging
+        run: |
+          echo "Deploy to staging Kubernetes cluster"
+          # helm upgrade --install togglegopayments ./helm/togglegopayments \
+          #   --namespace staging \
+          #   --set image.tag=latest
+
+  deploy-production:
+    needs: [backend-build, frontend-build]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Deploy to production
+        run: |
+          echo "Deploy to production Kubernetes cluster"
+          # helm upgrade --install togglegopayments ./helm/togglegopayments \
+          #   --namespace production \
+          #   --set image.tag=latest
+

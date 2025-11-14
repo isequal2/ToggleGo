@@ -1,0 +1,14 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ingress-service
+
+logging:
+  level:
+    root: INFO
+    com.togglegopayments: DEBUG
+  pattern:
+    json: true
+

@@ -1,0 +1,56 @@
+openapi: 3.0.0
+info:
+  title: ToggleGo Payments Ingest Service API
+  version: 1.0.0
+  description: API for ingesting payment files
+
+servers:
+  - url: http://localhost:8081/api/v1
+    description: Local development server
+
+paths:
+  /ingest/files:
+    post:
+      summary: Upload a payment file
+      tags:
+        - Ingest
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: File ingested successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fileId:
+                    type: string
+                  fileName:
+                    type: string
+                  status:
+                    type: string
+                    enum: [PENDING, PROCESSING, COMPLETED, FAILED, DUPLICATE]
+        '409':
+          description: Duplicate file detected
+        '400':
+          description: Bad request
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+

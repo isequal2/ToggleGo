@@ -1,0 +1,64 @@
+openapi: 3.0.0
+info:
+  title: ToggleGo Payments Transform Service API
+  version: 1.0.0
+  description: API for transforming payment files using bank mappings
+
+servers:
+  - url: http://localhost:8083/api/v1
+    description: Local development server
+
+paths:
+  /transform/simulate:
+    post:
+      summary: Simulate a transformation
+      tags:
+        - Transform
+      parameters:
+        - name: fileId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: storagePath
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: bankId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: mappingVersion
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Transformation simulation result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  transformedPath:
+                    type: string
+                  preview:
+                    type: string
+        '400':
+          description: Bad request or transformation failed
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - bearerAuth: []
+

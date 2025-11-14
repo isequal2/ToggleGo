@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "ToggleGo Payments API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Ingest Service",
+      "item": [
+        {
+          "name": "Upload Payment File",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "fixtures/pain.001.sample.xml"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/v1/ingest/files",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "v1", "ingest", "files"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Service",
+      "item": [
+        {
+          "name": "Create Mapping",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bankId\": \"bank-a\",\n  \"mappingDefinition\": \"{\\\"fieldMappings\\\": []}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8085/api/v1/mappings",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["api", "v1", "mappings"]
+            }
+          }
+        },
+        {
+          "name": "Get Mappings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8085/api/v1/mappings/bank-a",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8085",
+              "path": ["api", "v1", "mappings", "bank-a"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transform Service",
+      "item": [
+        {
+          "name": "Simulate Transformation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8083/api/v1/transform/simulate?fileId={{fileId}}&storagePath={{storagePath}}&bankId=bank-a",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8083",
+              "path": ["api", "v1", "transform", "simulate"],
+              "query": [
+                {
+                  "key": "fileId",
+                  "value": "{{fileId}}"
+                },
+                {
+                  "key": "storagePath",
+                  "value": "{{storagePath}}"
+                },
+                {
+                  "key": "bankId",
+                  "value": "bank-a"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fileId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "storagePath",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
+

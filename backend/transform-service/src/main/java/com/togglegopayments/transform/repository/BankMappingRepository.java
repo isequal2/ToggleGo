@@ -1,0 +1,17 @@
+package com.togglegopayments.transform.repository;
+
+import com.togglegopayments.transform.model.BankMapping;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Repository
+public interface BankMappingRepository extends JpaRepository<BankMapping, UUID> {
+    
+    Optional<BankMapping> findByTenantIdAndBankIdAndVersionAndIsActiveTrue(String tenantId, String bankId, Integer version);
+    
+    Optional<BankMapping> findFirstByTenantIdAndBankIdAndIsActiveTrueOrderByVersionDesc(String tenantId, String bankId);
+}
+

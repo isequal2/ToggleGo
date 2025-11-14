@@ -1,0 +1,5 @@
+#!/bin/sh
+# Maven Wrapper script - placeholder
+# In production, use mvnw from Spring Boot Initializr
+echo "Please install Maven or use the Maven wrapper from Spring Boot Initializr"
+
