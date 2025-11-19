@@ -3,6 +3,7 @@ package com.togglegopayments.ingest.service;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.GetObjectArgs;
+import io.minio.RemoveObjectArgs;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -77,6 +78,19 @@ public class StorageService {
         } catch (Exception e) {
             logger.error("Failed to retrieve file: {}", storagePath, e);
             throw new RuntimeException("File retrieval failed", e);
+        }
+    }
+    
+    public void deleteFile(String storagePath) {
+        try {
+            minioClient.removeObject(RemoveObjectArgs.builder()
+                    .bucket(bucketName)
+                    .object(storagePath)
+                    .build());
+            logger.info("Deleted file from storage: {}", storagePath);
+        } catch (Exception e) {
+            logger.error("Failed to delete file: {}", storagePath, e);
+            throw new RuntimeException("File deletion failed", e);
         }
     }
 }

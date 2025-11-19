@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,11 +46,25 @@ public class GlobalExceptionHandler {
                 .body(new ErrorResponse("VALIDATION_ERROR", "Validation failed", Instant.now(), errors));
     }
     
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        logger.warn("Method not supported: {} - Supported methods: {}", 
+                e.getMethod(), e.getSupportedMethods() != null ? String.join(", ", e.getSupportedMethods()) : "N/A");
+        String message = String.format("Request method '%s' is not supported for this endpoint. Supported methods: %s", 
+                e.getMethod(), e.getSupportedMethods() != null ? String.join(", ", e.getSupportedMethods()) : "N/A");
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
+                .body(new ErrorResponse("METHOD_NOT_ALLOWED", message, Instant.now()));
+    }
+    
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception e) {
-        logger.error("Unexpected error", e);
+        // Check if it's actually an HttpRequestMethodNotSupportedException that wasn't caught
+        if (e instanceof org.springframework.web.HttpRequestMethodNotSupportedException) {
+            return handleMethodNotSupported((org.springframework.web.HttpRequestMethodNotSupportedException) e);
+        }
+        logger.error("Unexpected error: {} - {}", e.getClass().getName(), e.getMessage(), e);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred", Instant.now()));
+                .body(new ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred: " + e.getMessage(), Instant.now()));
     }
     
     public record ErrorResponse(String code, String message, Instant timestamp, Map<String, String> details) {

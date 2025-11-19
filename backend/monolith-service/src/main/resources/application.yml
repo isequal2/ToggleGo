@@ -60,7 +60,19 @@ logging:
     com.togglegopayments: DEBUG
   pattern:
     json: true
+  file:
+    name: logs/monolith-service.log
+    max-size: 10MB
+    max-history: 30
 
 app:
   default-tenant-id: default-tenant
+
+keycloak:
+  server-url: http://localhost:8080
+  realm: master
+  client-id: admin-cli
+  client-secret: 
+  admin-username: admin
+  admin-password: admin
 

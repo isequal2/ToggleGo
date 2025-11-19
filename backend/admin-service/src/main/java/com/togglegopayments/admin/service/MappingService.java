@@ -3,9 +3,13 @@ package com.togglegopayments.admin.service;
 import com.togglegopayments.transform.model.BankMapping;
 import com.togglegopayments.transform.repository.BankMappingRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,16 +51,86 @@ public class MappingService {
     }
     
     public Map<String, Object> getMapping(String tenantId, String bankId, Integer version) {
-        var mapping = mappingRepository.findByTenantIdAndBankIdAndVersionAndIsActiveTrue(tenantId, bankId, version)
+        var mapping = mappingRepository.findByTenantIdAndBankIdAndVersion(tenantId, bankId, version)
                 .orElseThrow(() -> new IllegalArgumentException("Mapping not found"));
         
-        Map<String, Object> map = new java.util.HashMap<>();
+        Map<String, Object> map = new HashMap<>();
         map.put("id", mapping.getId().toString());
         map.put("bankId", mapping.getBankId());
         map.put("version", mapping.getVersion());
         map.put("mappingDefinition", mapping.getMappingDefinition());
         map.put("isActive", mapping.getIsActive());
+        map.put("createdAt", mapping.getCreatedAt().toString());
         return map;
+    }
+    
+    public com.togglegopayments.admin.controller.MappingController.PageResponse<Map<String, Object>> listMappings(
+            String tenantId, Pageable pageable, String bankId, Boolean isActive) {
+        Specification<BankMapping> spec = Specification.where((root, query, cb) -> 
+            cb.equal(root.get("tenantId"), tenantId));
+        
+        if (bankId != null && !bankId.isEmpty()) {
+            spec = spec.and((root, query, cb) -> 
+                cb.equal(root.get("bankId"), bankId));
+        }
+        
+        if (isActive != null) {
+            spec = spec.and((root, query, cb) -> 
+                cb.equal(root.get("isActive"), isActive));
+        }
+        
+        Page<BankMapping> mappings = mappingRepository.findAll(spec, pageable);
+        
+        Page<Map<String, Object>> result = mappings.map(m -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("id", m.getId().toString());
+            map.put("bankId", m.getBankId());
+            map.put("version", m.getVersion());
+            map.put("isActive", m.getIsActive());
+            map.put("createdAt", m.getCreatedAt().toString());
+            return map;
+        });
+        
+        return new com.togglegopayments.admin.controller.MappingController.PageResponse<>(
+                result.getContent(),
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages()
+        );
+    }
+    
+    @Transactional
+    public void activateMapping(String tenantId, String bankId, Integer version) {
+        // Deactivate all other versions for this bank
+        var allMappings = mappingRepository.findAll().stream()
+                .filter(m -> m.getTenantId().equals(tenantId) && m.getBankId().equals(bankId))
+                .collect(Collectors.toList());
+        
+        for (BankMapping m : allMappings) {
+            m.setIsActive(false);
+        }
+        
+        // Activate the specified version
+        var mapping = mappingRepository.findByTenantIdAndBankIdAndVersion(tenantId, bankId, version)
+                .orElseThrow(() -> new IllegalArgumentException("Mapping not found"));
+        mapping.setIsActive(true);
+        mappingRepository.saveAll(allMappings);
+    }
+    
+    @Transactional
+    public void deactivateMapping(String tenantId, String bankId, Integer version) {
+        var mapping = mappingRepository.findByTenantIdAndBankIdAndVersion(tenantId, bankId, version)
+                .orElseThrow(() -> new IllegalArgumentException("Mapping not found"));
+        mapping.setIsActive(false);
+        mappingRepository.save(mapping);
+    }
+    
+    @Transactional
+    public void deleteMapping(String tenantId, String bankId, Integer version) {
+        var mapping = mappingRepository.findByTenantIdAndBankIdAndVersion(tenantId, bankId, version)
+                .orElseThrow(() -> new IllegalArgumentException("Mapping not found"));
+        mappingRepository.delete(mapping);
     }
 }
 

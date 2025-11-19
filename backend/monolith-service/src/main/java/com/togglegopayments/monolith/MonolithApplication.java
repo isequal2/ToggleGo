@@ -14,6 +14,15 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  */
 @SpringBootApplication(scanBasePackages = {
     "com.togglegopayments.monolith",
+    "com.togglegopayments.ingest",
+    "com.togglegopayments.validation",
+    "com.togglegopayments.transform",
+    "com.togglegopayments.dispatch",
+    "com.togglegopayments.ack",
+    "com.togglegopayments.reconcile",
+    "com.togglegopayments.admin",
+    "com.togglegopayments.audit",
+    "com.togglegopayments.observability",
     "com.togglegopayments.common"
 })
 @EntityScan(basePackages = {

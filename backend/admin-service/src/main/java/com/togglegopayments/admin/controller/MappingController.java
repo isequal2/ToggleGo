@@ -4,10 +4,15 @@ import com.togglegopayments.admin.service.MappingService;
 import com.togglegopayments.common.util.TenantContext;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,6 +40,19 @@ public class MappingController {
         ));
     }
     
+    @GetMapping
+    @Operation(summary = "List all mappings with pagination")
+    public ResponseEntity<PageResponse<Map<String, Object>>> listMappings(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size,
+            @RequestParam(value = "bankId", required = false) String bankId,
+            @RequestParam(value = "isActive", required = false) Boolean isActive) {
+        String tenantId = TenantContext.getCurrentTenantId();
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        var result = mappingService.listMappings(tenantId, pageable, bankId, isActive);
+        return ResponseEntity.ok(result);
+    }
+    
     @GetMapping("/{bankId}")
     @Operation(summary = "Get mappings for a bank")
     public ResponseEntity<List<Map<String, Object>>> getMappings(@PathVariable String bankId) {
@@ -53,6 +71,45 @@ public class MappingController {
         return ResponseEntity.ok(mapping);
     }
     
+    @PutMapping("/{bankId}/versions/{version}/activate")
+    @Operation(summary = "Activate a mapping version")
+    public ResponseEntity<Map<String, Object>> activateMapping(
+            @PathVariable String bankId,
+            @PathVariable Integer version) {
+        String tenantId = TenantContext.getCurrentTenantId();
+        mappingService.activateMapping(tenantId, bankId, version);
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Mapping activated successfully");
+        response.put("bankId", bankId);
+        response.put("version", version);
+        return ResponseEntity.ok(response);
+    }
+    
+    @PutMapping("/{bankId}/versions/{version}/deactivate")
+    @Operation(summary = "Deactivate a mapping version")
+    public ResponseEntity<Map<String, Object>> deactivateMapping(
+            @PathVariable String bankId,
+            @PathVariable Integer version) {
+        String tenantId = TenantContext.getCurrentTenantId();
+        mappingService.deactivateMapping(tenantId, bankId, version);
+        Map<String, Object> response = new HashMap<>();
+        response.put("message", "Mapping deactivated successfully");
+        response.put("bankId", bankId);
+        response.put("version", version);
+        return ResponseEntity.ok(response);
+    }
+    
+    @DeleteMapping("/{bankId}/versions/{version}")
+    @Operation(summary = "Delete a mapping version")
+    public ResponseEntity<Void> deleteMapping(
+            @PathVariable String bankId,
+            @PathVariable Integer version) {
+        String tenantId = TenantContext.getCurrentTenantId();
+        mappingService.deleteMapping(tenantId, bankId, version);
+        return ResponseEntity.noContent().build();
+    }
+    
     public record CreateMappingRequest(String bankId, String mappingDefinition) {}
+    public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {}
 }
 

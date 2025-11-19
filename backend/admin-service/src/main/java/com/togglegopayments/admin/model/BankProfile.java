@@ -5,28 +5,32 @@ import jakarta.persistence.*;
 import java.util.UUID;
 
 @Entity
-@Table(name = "bank_profiles")
+@Table(name = "bank_profiles", indexes = {
+    @Index(name = "idx_tenant_bank", columnList = "tenant_id,bank_id")
+})
 public class BankProfile extends TenantAware {
     
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
     
-    @Column(name = "bank_id", nullable = false, unique = true)
+    @Column(name = "bank_id", nullable = false)
     private String bankId;
     
     @Column(name = "bank_name", nullable = false)
     private String bankName;
     
-    @Column(name = "protocol")
-    @Enumerated(EnumType.STRING)
-    private Protocol protocol = Protocol.SFTP;
+    @Column(name = "bic_code")
+    private String bicCode;
     
-    @Column(name = "endpoint_url")
-    private String endpointUrl;
+    @Column(name = "country_code", length = 2)
+    private String countryCode;
     
-    @Column(name = "credentials", columnDefinition = "TEXT")
-    private String credentials; // Encrypted JSON
+    @Column(name = "is_active", nullable = false)
+    private Boolean isActive = true;
+    
+    @Column(name = "metadata", columnDefinition = "TEXT")
+    private String metadata; // JSON string for additional config
     
     public UUID getId() {
         return id;
@@ -52,32 +56,35 @@ public class BankProfile extends TenantAware {
         this.bankName = bankName;
     }
     
-    public Protocol getProtocol() {
-        return protocol;
+    public String getBicCode() {
+        return bicCode;
     }
     
-    public void setProtocol(Protocol protocol) {
-        this.protocol = protocol;
+    public void setBicCode(String bicCode) {
+        this.bicCode = bicCode;
     }
     
-    public String getEndpointUrl() {
-        return endpointUrl;
+    public String getCountryCode() {
+        return countryCode;
     }
     
-    public void setEndpointUrl(String endpointUrl) {
-        this.endpointUrl = endpointUrl;
+    public void setCountryCode(String countryCode) {
+        this.countryCode = countryCode;
     }
     
-    public String getCredentials() {
-        return credentials;
+    public Boolean getIsActive() {
+        return isActive;
     }
     
-    public void setCredentials(String credentials) {
-        this.credentials = credentials;
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
     }
     
-    public enum Protocol {
-        SFTP, HTTPS_MTLS
+    public String getMetadata() {
+        return metadata;
+    }
+    
+    public void setMetadata(String metadata) {
+        this.metadata = metadata;
     }
 }
-
