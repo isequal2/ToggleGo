@@ -46,7 +46,15 @@ export default function FileDetailModal({ fileId, onClose }: FileDetailModalProp
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">Status</label>
-                <p className="mt-1 text-sm text-gray-900">{file.status}</p>
+                <span className={`mt-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
+                  file.status === 'UPLOADED' ? 'bg-blue-100 text-blue-800' :
+                  file.status === 'PROCESSING' ? 'bg-yellow-100 text-yellow-800' :
+                  file.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
+                  file.status === 'FAILED' ? 'bg-red-100 text-red-800' :
+                  'bg-gray-100 text-gray-800'
+                }`}>
+                  {file.status}
+                </span>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">Size</label>

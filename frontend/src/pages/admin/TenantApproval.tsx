@@ -1,9 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { tenantService } from '../../services/tenantService'
 import RequireRole from '../../components/common/RequireRole'
+import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
 
 export default function TenantApproval() {
   const queryClient = useQueryClient()
+  const confirm = useConfirmDialog()
 
   const { data: pendingTenants, isLoading } = useQuery({
     queryKey: ['pendingTenants'],
@@ -56,8 +58,14 @@ export default function TenantApproval() {
                 </div>
                 <div className="flex space-x-2">
                   <button
-                    onClick={() => {
-                      if (confirm('Approve this tenant?')) {
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: 'Approve Tenant',
+                        message: `Approve ${tenant.name}?`,
+                        confirmLabel: 'Approve',
+                        variant: 'success'
+                      })
+                      if (ok) {
                         approveMutation.mutate(tenant.id)
                       }
                     }}
@@ -66,8 +74,14 @@ export default function TenantApproval() {
                     Approve
                   </button>
                   <button
-                    onClick={() => {
-                      if (confirm('Reject this tenant application?')) {
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: 'Reject Tenant',
+                        message: `Reject ${tenant.name}?`,
+                        confirmLabel: 'Reject',
+                        variant: 'danger'
+                      })
+                      if (ok) {
                         rejectMutation.mutate(tenant.id)
                       }
                     }}

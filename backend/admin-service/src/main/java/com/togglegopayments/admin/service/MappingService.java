@@ -132,5 +132,35 @@ public class MappingService {
                 .orElseThrow(() -> new IllegalArgumentException("Mapping not found"));
         mappingRepository.delete(mapping);
     }
+    
+    @Transactional
+    public BankMapping updateMapping(String tenantId, String bankId, String mappingDefinition) {
+        // Get latest version to determine next version number
+        var latest = mappingRepository.findAll().stream()
+                .filter(m -> m.getTenantId().equals(tenantId) && m.getBankId().equals(bankId))
+                .max((m1, m2) -> Integer.compare(m1.getVersion(), m2.getVersion()));
+        
+        int nextVersion = latest.map(m -> m.getVersion() + 1).orElse(1);
+        
+        // Create new version
+        BankMapping mapping = new BankMapping();
+        mapping.setTenantId(tenantId);
+        mapping.setBankId(bankId);
+        mapping.setVersion(nextVersion);
+        mapping.setMappingDefinition(mappingDefinition);
+        mapping.setIsActive(true); // New version is active by default
+        
+        // Deactivate all previous versions for this bank
+        var allMappings = mappingRepository.findAll().stream()
+                .filter(m -> m.getTenantId().equals(tenantId) && m.getBankId().equals(bankId))
+                .collect(Collectors.toList());
+        
+        for (BankMapping m : allMappings) {
+            m.setIsActive(false);
+        }
+        mappingRepository.saveAll(allMappings);
+        
+        return mappingRepository.save(mapping);
+    }
 }
 

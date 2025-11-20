@@ -3,7 +3,7 @@ package com.togglegopayments.audit.listener;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.togglegopayments.audit.model.AuditLog;
 import com.togglegopayments.audit.service.AuditService;
-import com.togglegopayments.common.event.EventType;
+import com.togglegopayments.common.util.TenantContext;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.core.format.EventFormat;
 import io.cloudevents.core.provider.EventFormatProvider;
@@ -14,6 +14,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import java.util.HashMap;
 import java.util.Map;
 
 @Component
@@ -30,9 +32,30 @@ public class AuditEventListener {
             EventFormat format = EventFormatProvider.getInstance().resolveFormat(JsonFormat.CONTENT_TYPE);
             CloudEvent event = format.deserialize(message);
             
-            String eventType = event.getType();
+            // Extract and set tenant ID from event
+            Object tenantExtension = event.getExtension("tenantid");
+            String tenantId = tenantExtension != null ? tenantExtension.toString() : null;
+            
             ObjectMapper mapper = new ObjectMapper();
-            Map<String, Object> payload = mapper.readValue(event.getData().toBytes(), Map.class);
+            Map<String, Object> payload = event.getData() != null
+                ? mapper.readValue(event.getData().toBytes(), new TypeReference<Map<String, Object>>() {})
+                : new HashMap<>();
+            
+            if (tenantId == null) {
+                Object tenantFromPayload = payload.get("tenantId");
+                if (tenantFromPayload != null) {
+                    tenantId = tenantFromPayload.toString();
+                }
+            }
+            
+            if (tenantId != null && !tenantId.isBlank()) {
+                TenantContext.setTenantId(tenantId);
+            } else {
+                logger.warn("Tenant ID missing for audit event type {}. Skipping audit log.", event.getType());
+                return;
+            }
+            
+            String eventType = event.getType();
             
             // Map event types to audit action types
             AuditLog.ActionType actionType = mapEventTypeToActionType(eventType);
@@ -43,11 +66,13 @@ public class AuditEventListener {
                     ? AuditLog.Result.FAILURE 
                     : AuditLog.Result.SUCCESS;
                 
-                auditService.logFileProcessing(fileId, actionType, payload, result);
+                auditService.logFileProcessing(tenantId, fileId, actionType, payload, result);
             }
             
         } catch (Exception e) {
             logger.error("Error processing audit event", e);
+        } finally {
+            TenantContext.clear();
         }
     }
     

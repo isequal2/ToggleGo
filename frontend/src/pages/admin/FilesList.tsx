@@ -4,6 +4,7 @@ import { ingestService, FileInfo } from '../../services/ingestService'
 import FileTable from '../../components/files/FileTable'
 import FileFilters from '../../components/files/FileFilters'
 import FileDetailModal from '../../components/files/FileDetailModal'
+import FileUploadModal from '../../components/files/FileUploadModal'
 import Pagination from '../../components/common/Pagination'
 
 export default function FilesList() {
@@ -14,6 +15,7 @@ export default function FilesList() {
   const [fileNameFilter, setFileNameFilter] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<FileInfo | null>(null)
   const [showDetailModal, setShowDetailModal] = useState(false)
+  const [showUploadModal, setShowUploadModal] = useState(false)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['files', page, size, statusFilter, fileNameFilter],
@@ -28,9 +30,7 @@ export default function FilesList() {
   })
 
   const handleDelete = (fileId: string) => {
-    if (confirm('Are you sure you want to delete this file?')) {
-      deleteMutation.mutate(fileId)
-    }
+    deleteMutation.mutate(fileId)
   }
 
   const handleViewDetails = (file: FileInfo) => {
@@ -38,10 +38,23 @@ export default function FilesList() {
     setShowDetailModal(true)
   }
 
+  const handleUploadSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['files'] })
+  }
+
   return (
     <div className="px-4 py-6 sm:px-0">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Files</h2>
+        <button
+          onClick={() => setShowUploadModal(true)}
+          className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center space-x-2"
+        >
+          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Upload File</span>
+        </button>
       </div>
 
       <FileFilters
@@ -97,6 +110,12 @@ export default function FilesList() {
           }}
         />
       )}
+
+      <FileUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onSuccess={handleUploadSuccess}
+      />
     </div>
   )
 }

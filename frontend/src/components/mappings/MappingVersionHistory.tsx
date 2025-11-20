@@ -4,9 +4,10 @@ import { mappingService } from '../../services/mappingService'
 interface MappingVersionHistoryProps {
   bankId: string
   onClose: () => void
+  onView?: (bankId: string, version: number) => void
 }
 
-export default function MappingVersionHistory({ bankId, onClose }: MappingVersionHistoryProps) {
+export default function MappingVersionHistory({ bankId, onClose, onView }: MappingVersionHistoryProps) {
   const { data: versions, isLoading } = useQuery({
     queryKey: ['mappingVersions', bankId],
     queryFn: () => mappingService.getMappings(bankId)
@@ -50,12 +51,19 @@ export default function MappingVersionHistory({ bankId, onClose }: MappingVersio
                     {version.isActive ? 'Active' : 'Inactive'}
                   </span>
                 </div>
-                <a
-                  href={`/admin/mappings/${bankId}/versions/${version.version}`}
-                  className="text-blue-600 hover:text-blue-700 text-sm"
-                >
-                  View Details
-                </a>
+                {onView ? (
+                  <button
+                    onClick={() => {
+                      onView(bankId, version.version)
+                      onClose()
+                    }}
+                    className="text-blue-600 hover:text-blue-700 text-sm"
+                  >
+                    View Details
+                  </button>
+                ) : (
+                  <span className="text-gray-400 text-sm">View not available</span>
+                )}
               </div>
             ))}
           </div>

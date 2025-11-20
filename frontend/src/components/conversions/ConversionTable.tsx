@@ -1,3 +1,5 @@
+import ActionsDropdown from '../common/ActionsDropdown'
+
 interface Conversion {
   id: string
   sourceFileId: string
@@ -44,7 +46,7 @@ export default function ConversionTable({ conversions, onViewDetails }: Conversi
   }
 
   return (
-    <div className="bg-white shadow overflow-hidden sm:rounded-md">
+    <div className="bg-white shadow sm:rounded-md overflow-visible">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -92,12 +94,21 @@ export default function ConversionTable({ conversions, onViewDetails }: Conversi
                 {formatDate(conversion.createdAt)}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <button
-                  onClick={() => onViewDetails(conversion.id)}
-                  className="text-blue-600 hover:text-blue-900"
-                >
-                  View Details
-                </button>
+                <ActionsDropdown
+                  actions={[
+                    {
+                      label: 'View Details',
+                      onClick: () => onViewDetails(conversion.id),
+                      variant: 'info',
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )
+                    }
+                  ]}
+                />
               </td>
             </tr>
           ))}

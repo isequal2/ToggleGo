@@ -109,7 +109,23 @@ public class MappingController {
         return ResponseEntity.noContent().build();
     }
     
+    @PutMapping("/{bankId}/update")
+    @Operation(summary = "Update a mapping (creates a new version)")
+    public ResponseEntity<Map<String, Object>> updateMapping(
+            @PathVariable("bankId") String bankId,
+            @RequestBody UpdateMappingRequest request) {
+        String tenantId = TenantContext.getCurrentTenantId();
+        var mapping = mappingService.updateMapping(tenantId, bankId, request.mappingDefinition());
+        return ResponseEntity.ok(Map.of(
+                "id", mapping.getId().toString(),
+                "bankId", mapping.getBankId(),
+                "version", mapping.getVersion(),
+                "message", "Mapping updated successfully. New version created."
+        ));
+    }
+    
     public record CreateMappingRequest(String bankId, String mappingDefinition) {}
+    public record UpdateMappingRequest(String mappingDefinition) {}
     public record PageResponse<T>(List<T> content, int page, int size, long totalElements, int totalPages) {}
 }
 

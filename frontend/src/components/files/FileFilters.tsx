@@ -38,10 +38,10 @@ export default function FileFilters({
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">All Statuses</option>
-            <option value="COMPLETED">Completed</option>
+            <option value="UPLOADED">Uploaded</option>
             <option value="PROCESSING">Processing</option>
+            <option value="COMPLETED">Completed</option>
             <option value="FAILED">Failed</option>
-            <option value="PENDING">Pending</option>
           </select>
         </div>
         <div className="flex items-end">

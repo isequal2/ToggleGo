@@ -3,7 +3,6 @@ package com.togglegopayments.audit.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.togglegopayments.audit.model.AuditLog;
 import com.togglegopayments.audit.repository.AuditLogRepository;
-import com.togglegopayments.common.util.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,11 +22,9 @@ public class AuditService {
     private final ObjectMapper objectMapper = new ObjectMapper();
     
     @Transactional
-    public void logAction(AuditLog.ActionType actionType, String entityType, String entityId, 
+    public void logAction(String tenantId, AuditLog.ActionType actionType, String entityType, String entityId,
                          String userId, Object details, AuditLog.Result result) {
         try {
-            String tenantId = TenantContext.getCurrentTenantId();
-            
             AuditLog log = new AuditLog();
             log.setTenantId(tenantId);
             log.setActionType(actionType);
@@ -54,12 +51,12 @@ public class AuditService {
         }
     }
     
-    public void logMappingChange(String mappingId, String userId, AuditLog.ActionType actionType, Object details) {
-        logAction(actionType, "BankMapping", mappingId, userId, details, AuditLog.Result.SUCCESS);
+    public void logMappingChange(String tenantId, String mappingId, String userId, AuditLog.ActionType actionType, Object details) {
+        logAction(tenantId, actionType, "BankMapping", mappingId, userId, details, AuditLog.Result.SUCCESS);
     }
     
-    public void logFileProcessing(String fileId, AuditLog.ActionType actionType, Object details, AuditLog.Result result) {
-        logAction(actionType, "PaymentFile", fileId, null, details, result);
+    public void logFileProcessing(String tenantId, String fileId, AuditLog.ActionType actionType, Object details, AuditLog.Result result) {
+        logAction(tenantId, actionType, "PaymentFile", fileId, null, details, result);
     }
 }
 

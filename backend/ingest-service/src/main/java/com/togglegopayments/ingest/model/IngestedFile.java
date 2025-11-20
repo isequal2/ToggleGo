@@ -31,7 +31,7 @@ public class IngestedFile extends TenantAware {
     
     @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    private IngestStatus status = IngestStatus.PENDING;
+    private IngestStatus status = IngestStatus.UPLOADED;
     
     public UUID getId() {
         return id;
@@ -90,7 +90,7 @@ public class IngestedFile extends TenantAware {
     }
     
     public enum IngestStatus {
-        PENDING, PROCESSING, COMPLETED, FAILED
+        UPLOADED, PROCESSING, COMPLETED, FAILED
     }
 }
 

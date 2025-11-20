@@ -3,12 +3,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { tenantService } from '../../services/tenantService'
 import RequireRole from '../../components/common/RequireRole'
 import Pagination from '../../components/common/Pagination'
+import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
 
 export default function TenantManagement() {
   const queryClient = useQueryClient()
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [statusFilter, setStatusFilter] = useState<string>('')
+  const confirm = useConfirmDialog()
 
   const { data, isLoading } = useQuery({
     queryKey: ['tenants', page, size, statusFilter],
@@ -137,8 +139,14 @@ export default function TenantManagement() {
                         {tenant.status === 'PENDING_APPROVAL' && (
                           <>
                             <button
-                              onClick={() => {
-                                if (confirm('Approve this tenant?')) {
+                              onClick={async () => {
+                                const ok = await confirm({
+                                  title: 'Approve Tenant',
+                                  message: `Approve ${tenant.name}?`,
+                                  confirmLabel: 'Approve',
+                                  variant: 'success'
+                                })
+                                if (ok) {
                                   approveMutation.mutate(tenant.id)
                                 }
                               }}
@@ -147,8 +155,14 @@ export default function TenantManagement() {
                               Approve
                             </button>
                             <button
-                              onClick={() => {
-                                if (confirm('Reject this tenant application?')) {
+                              onClick={async () => {
+                                const ok = await confirm({
+                                  title: 'Reject Tenant',
+                                  message: `Reject ${tenant.name}?`,
+                                  confirmLabel: 'Reject',
+                                  variant: 'danger'
+                                })
+                                if (ok) {
                                   rejectMutation.mutate(tenant.id)
                                 }
                               }}
@@ -160,8 +174,14 @@ export default function TenantManagement() {
                         )}
                         {tenant.status === 'ACTIVE' && (
                           <button
-                            onClick={() => {
-                              if (confirm('Suspend this tenant?')) {
+                            onClick={async () => {
+                              const ok = await confirm({
+                                title: 'Suspend Tenant',
+                                message: `Suspend ${tenant.name}?`,
+                                confirmLabel: 'Suspend',
+                                variant: 'warning'
+                              })
+                              if (ok) {
                                 suspendMutation.mutate(tenant.id)
                               }
                             }}

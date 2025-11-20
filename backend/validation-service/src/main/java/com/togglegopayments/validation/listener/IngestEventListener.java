@@ -3,6 +3,8 @@ package com.togglegopayments.validation.listener;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.togglegopayments.common.event.EventPublisher;
 import com.togglegopayments.common.event.EventType;
+import com.togglegopayments.common.util.TenantContext;
+import com.togglegopayments.ingest.service.FileStatusService;
 import com.togglegopayments.validation.service.ValidationService;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.core.format.EventFormat;
@@ -28,13 +30,19 @@ public class IngestEventListener {
     @Autowired
     private EventPublisher eventPublisher;
     
+    @Autowired
+    private FileStatusService fileStatusService;
+    
     @RabbitListener(queues = "validation-queue")
     public void handleIngestEvent(byte[] message) {
+        String tenantId = null;
         try {
             EventFormat format = EventFormatProvider.getInstance().resolveFormat(JsonFormat.CONTENT_TYPE);
             CloudEvent event = format.deserialize(message);
             
-            String tenantId = event.getExtension("tenantid").toString();
+            tenantId = event.getExtension("tenantid").toString();
+            TenantContext.setTenantId(tenantId);
+            
             ObjectMapper mapper = new ObjectMapper();
             Map<String, Object> payload = mapper.readValue(event.getData().toBytes(), Map.class);
             
@@ -43,6 +51,14 @@ public class IngestEventListener {
             String contentType = (String) payload.get("contentType");
             
             logger.info("Validating file: {} for tenant: {}", fileId, tenantId);
+            
+            // Update status to PROCESSING
+            if (fileStatusService != null) {
+                logger.info("Updating file {} status to PROCESSING", fileId);
+                fileStatusService.updateFileStatus(tenantId, fileId, com.togglegopayments.ingest.model.IngestedFile.IngestStatus.PROCESSING);
+            } else {
+                logger.error("FileStatusService is null! Cannot update file status.");
+            }
             
             ValidationService.ValidationResult result = validationService.validateFile(storagePath, contentType);
             
@@ -57,12 +73,19 @@ public class IngestEventListener {
             } else {
                 eventPayload.put("status", "INVALID");
                 eventPayload.put("error", result.getErrorMessage());
+                // Update status to FAILED
+                if (fileStatusService != null) {
+                    logger.info("Updating file {} status to FAILED due to validation failure", fileId);
+                    fileStatusService.updateFileStatus(tenantId, fileId, com.togglegopayments.ingest.model.IngestedFile.IngestStatus.FAILED);
+                }
                 eventPublisher.publish(EventType.VALIDATION_FAILURE, tenantId, eventPayload);
                 logger.warn("Validation failed for file: {} - {}", fileId, result.getErrorMessage());
             }
             
         } catch (Exception e) {
             logger.error("Error processing ingest event", e);
+        } finally {
+            TenantContext.clear();
         }
     }
 }

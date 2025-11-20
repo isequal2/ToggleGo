@@ -43,6 +43,9 @@ public class TransformService {
     @Autowired
     private StorageService storageService;
     
+    @Autowired(required = false)
+    private com.togglegopayments.ingest.service.FileStatusService fileStatusService;
+    
     private final ObjectMapper objectMapper = new ObjectMapper();
     
     public TransformResult transform(String fileId, String storagePath, String bankId, Integer mappingVersion) {
@@ -86,6 +89,15 @@ public class TransformService {
             
         } catch (Exception e) {
             logger.error("Transform error", e);
+            // Update file status to FAILED on transform error
+            if (fileStatusService != null) {
+                try {
+                    fileStatusService.updateFileStatus(tenantId, fileId, 
+                        com.togglegopayments.ingest.model.IngestedFile.IngestStatus.FAILED);
+                } catch (Exception ex) {
+                    logger.warn("Failed to update file status", ex);
+                }
+            }
             return TransformResult.failure("Transform error: " + e.getMessage());
         }
     }

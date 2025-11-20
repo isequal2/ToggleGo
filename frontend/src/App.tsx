@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider } from './contexts/AuthContext'
+import { ConfirmDialogProvider } from './contexts/ConfirmDialogContext'
 import PublicLayout from './components/public/PublicLayout'
 import AdminLayout from './components/layouts/AdminLayout'
 import OperatorLayout from './components/layouts/OperatorLayout'
@@ -11,10 +12,8 @@ import ContactPage from './pages/public/ContactPage'
 import LoginPage from './pages/auth/LoginPage'
 import SignupPage from './pages/auth/SignupPage'
 import PendingApprovalPage from './pages/auth/PendingApprovalPage'
-import MappingEditor from './pages/admin/MappingEditor'
 import MappingsList from './pages/admin/MappingsList'
-import SimulationViewer from './pages/admin/SimulationViewer'
-import FileUpload from './pages/admin/FileUpload'
+import TransformViewer from './pages/admin/SimulationViewer'
 import FilesList from './pages/admin/FilesList'
 import UserManagement from './pages/admin/UserManagement'
 import TenantManagement from './pages/admin/TenantManagement'
@@ -30,8 +29,9 @@ import BatchDetail from './pages/operator/BatchDetail'
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
+      <ConfirmDialogProvider>
+        <BrowserRouter>
+          <Routes>
           {/* Public routes */}
           <Route path="/" element={<PublicLayout />}>
             <Route index element={<LandingPage />} />
@@ -58,7 +58,6 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="files" element={<FilesList />} />
             <Route path="mappings" element={<MappingsList />} />
-            <Route path="mappings/create" element={<MappingEditor />} />
             <Route path="users" element={<UserManagement />} />
             <Route path="tenants" element={<TenantManagement />} />
             <Route path="tenants/approval" element={<TenantApproval />} />
@@ -66,8 +65,7 @@ function App() {
             <Route path="billing/subscription" element={<SubscriptionPage />} />
             <Route path="conversions" element={<ConversionsList />} />
             <Route path="settings" element={<SettingsPage />} />
-            <Route path="simulation" element={<SimulationViewer />} />
-            <Route path="upload" element={<FileUpload />} />
+            <Route path="transform" element={<TransformViewer />} />
           </Route>
 
           {/* Protected operator routes */}
@@ -83,8 +81,9 @@ function App() {
             <Route path="batches" element={<PaymentBatches />} />
             <Route path="batches/:batchId" element={<BatchDetail />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
+          </Routes>
+        </BrowserRouter>
+      </ConfirmDialogProvider>
     </AuthProvider>
   )
 }

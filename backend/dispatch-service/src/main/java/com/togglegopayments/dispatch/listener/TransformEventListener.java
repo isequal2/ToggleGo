@@ -3,7 +3,10 @@ package com.togglegopayments.dispatch.listener;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.togglegopayments.common.event.EventPublisher;
 import com.togglegopayments.common.event.EventType;
+import com.togglegopayments.common.util.TenantContext;
 import com.togglegopayments.dispatch.service.DispatchService;
+import com.togglegopayments.ingest.model.IngestedFile;
+import com.togglegopayments.ingest.service.FileStatusService;
 import io.cloudevents.CloudEvent;
 import io.cloudevents.core.format.EventFormat;
 import io.cloudevents.core.provider.EventFormatProvider;
@@ -27,13 +30,23 @@ public class TransformEventListener {
     @Autowired
     private EventPublisher eventPublisher;
     
+    @Autowired
+    private FileStatusService fileStatusService;
+    
     @RabbitListener(queues = "dispatch-queue")
     public void handleTransformEvent(byte[] message) {
+        String tenantId = null;
         try {
             EventFormat format = EventFormatProvider.getInstance().resolveFormat(JsonFormat.CONTENT_TYPE);
             CloudEvent event = format.deserialize(message);
             
-            String tenantId = event.getExtension("tenantid").toString();
+            tenantId = event.getExtension("tenantid") != null 
+                ? event.getExtension("tenantid").toString() 
+                : null;
+            if (tenantId != null) {
+                TenantContext.setTenantId(tenantId);
+            }
+            
             ObjectMapper mapper = new ObjectMapper();
             Map<String, Object> payload = mapper.readValue(event.getData().toBytes(), Map.class);
             
@@ -50,11 +63,19 @@ public class TransformEventListener {
             eventPayload.put("bankId", bankId);
             
             if (result.isSuccess()) {
+                // Update file status to COMPLETED
+                if (fileId != null && tenantId != null) {
+                    fileStatusService.updateFileStatus(tenantId, fileId, IngestedFile.IngestStatus.COMPLETED);
+                }
                 eventPayload.put("status", "SUCCESS");
                 eventPayload.put("receiptId", result.getReceiptId());
                 eventPublisher.publish(EventType.DISPATCH_COMPLETE, tenantId, eventPayload);
                 logger.info("Dispatch successful for file: {}", fileId);
             } else {
+                // Update file status to FAILED
+                if (fileId != null && tenantId != null) {
+                    fileStatusService.updateFileStatus(tenantId, fileId, IngestedFile.IngestStatus.FAILED);
+                }
                 eventPayload.put("status", "FAILED");
                 eventPayload.put("error", result.getMessage());
                 eventPublisher.publish(EventType.DISPATCH_FAILURE, tenantId, eventPayload);
@@ -63,6 +84,8 @@ public class TransformEventListener {
             
         } catch (Exception e) {
             logger.error("Error processing transform event", e);
+        } finally {
+            TenantContext.clear();
         }
     }
 }

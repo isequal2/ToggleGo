@@ -67,7 +67,7 @@ public class IngestService {
         file.setFileSize(size);
         file.setContentType(contentType);
         file.setStoragePath(storagePath);
-        file.setStatus(IngestedFile.IngestStatus.COMPLETED);
+        file.setStatus(IngestedFile.IngestStatus.UPLOADED);
         
         file = repository.save(file);
         

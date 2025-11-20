@@ -71,6 +71,11 @@ export const mappingService = {
 
   async deleteMapping(bankId: string, version: number): Promise<void> {
     await api.delete(`/mappings/${bankId}/versions/${version}`)
+  },
+
+  async updateMapping(bankId: string, mappingDefinition: string): Promise<MappingDetail> {
+    const response = await api.put(`/mappings/${bankId}/update`, { mappingDefinition })
+    return response.data
   }
 }
 

@@ -1,3 +1,6 @@
+import ActionsDropdown from '../common/ActionsDropdown'
+import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
+
 interface User {
   id: string
   email: string
@@ -17,6 +20,7 @@ interface UserTableProps {
 }
 
 export default function UserTable({ users, onEdit, onAssignRoles, onResetPassword, onToggleActive }: UserTableProps) {
+  const confirm = useConfirmDialog()
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
     return date.toLocaleDateString('en-US', { 
@@ -35,7 +39,7 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
   }
 
   return (
-    <div className="bg-white shadow overflow-hidden sm:rounded-md">
+    <div className="bg-white shadow sm:rounded-md overflow-visible">
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
@@ -93,39 +97,79 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
                 {formatDate(user.createdAt)}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <button
-                  onClick={() => onEdit(user)}
-                  className="text-blue-600 hover:text-blue-900 mr-4"
-                >
-                  Edit
-                </button>
-                <button
-                  onClick={() => {
-                    const roles = prompt('Enter comma-separated roles:', user.roles.join(','))
-                    if (roles) {
-                      onAssignRoles(user.id, roles.split(',').map(r => r.trim()))
+                <ActionsDropdown
+                  actions={[
+                    {
+                      label: 'Edit',
+                      onClick: () => onEdit(user),
+                      variant: 'info',
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                      )
+                    },
+                    {
+                      label: 'Assign Roles',
+                      onClick: () => {
+                        const roles = prompt('Enter comma-separated roles:', user.roles.join(','))
+                        if (roles) {
+                          onAssignRoles(user.id, roles.split(',').map(r => r.trim()))
+                        }
+                      },
+                      variant: 'default',
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                      )
+                    },
+                    {
+                      label: user.isActive ? 'Deactivate' : 'Activate',
+                      onClick: async () => {
+                        const confirmed = await confirm({
+                          title: user.isActive ? 'Deactivate User' : 'Activate User',
+                          message: `Are you sure you want to ${user.isActive ? 'deactivate' : 'activate'} ${user.email}?`,
+                          confirmLabel: user.isActive ? 'Deactivate' : 'Activate',
+                          variant: user.isActive ? 'warning' : 'success'
+                        })
+                        if (confirmed) {
+                          onToggleActive(user.id, !user.isActive)
+                        }
+                      },
+                      variant: user.isActive ? 'warning' : 'success',
+                      icon: user.isActive ? (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                      ) : (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      )
+                    },
+                    {
+                      label: 'Reset Password',
+                      onClick: async () => {
+                        const confirmed = await confirm({
+                          title: 'Reset Password',
+                          message: `Reset password for ${user.email}?`,
+                          confirmLabel: 'Reset',
+                          variant: 'warning'
+                        })
+                        if (confirmed) {
+                          onResetPassword(user.id)
+                        }
+                      },
+                      variant: 'warning',
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                        </svg>
+                      )
                     }
-                  }}
-                  className="text-purple-600 hover:text-purple-900 mr-4"
-                >
-                  Roles
-                </button>
-                <button
-                  onClick={() => {
-                    if (confirm(`Are you sure you want to ${user.isActive ? 'deactivate' : 'activate'} this user?`)) {
-                      onToggleActive(user.id, !user.isActive)
-                    }
-                  }}
-                  className={`mr-4 ${user.isActive ? 'text-red-600 hover:text-red-900' : 'text-green-600 hover:text-green-900'}`}
-                >
-                  {user.isActive ? 'Deactivate' : 'Activate'}
-                </button>
-                <button
-                  onClick={() => onResetPassword(user.id)}
-                  className="text-yellow-600 hover:text-yellow-900 mr-4"
-                >
-                  Reset Pwd
-                </button>
+                  ]}
+                />
               </td>
             </tr>
           ))}
