@@ -13,7 +13,6 @@ import LoginPage from './pages/auth/LoginPage'
 import SignupPage from './pages/auth/SignupPage'
 import PendingApprovalPage from './pages/auth/PendingApprovalPage'
 import MappingsList from './pages/admin/MappingsList'
-import TransformViewer from './pages/admin/SimulationViewer'
 import FilesList from './pages/admin/FilesList'
 import ViewTransformedFile from './pages/admin/ViewTransformedFile'
 import UserManagement from './pages/admin/UserManagement'
@@ -67,7 +66,6 @@ function App() {
             <Route path="billing/subscription" element={<SubscriptionPage />} />
             <Route path="conversions" element={<ConversionsList />} />
             <Route path="settings" element={<SettingsPage />} />
-            <Route path="transform" element={<TransformViewer />} />
           </Route>
 
           {/* Protected operator routes */}
