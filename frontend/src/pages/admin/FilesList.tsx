@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import { ingestService, FileInfo } from '../../services/ingestService'
 import FileTable from '../../components/files/FileTable'
 import FileFilters from '../../components/files/FileFilters'
 import FileDetailModal from '../../components/files/FileDetailModal'
 import FileUploadModal from '../../components/files/FileUploadModal'
+import TransformDialog from '../../components/files/TransformDialog'
 import Pagination from '../../components/common/Pagination'
 
 export default function FilesList() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [statusFilter, setStatusFilter] = useState<string>('')
@@ -16,6 +19,8 @@ export default function FilesList() {
   const [selectedFile, setSelectedFile] = useState<FileInfo | null>(null)
   const [showDetailModal, setShowDetailModal] = useState(false)
   const [showUploadModal, setShowUploadModal] = useState(false)
+  const [showTransformDialog, setShowTransformDialog] = useState(false)
+  const [fileToTransform, setFileToTransform] = useState<FileInfo | null>(null)
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['files', page, size, statusFilter, fileNameFilter],
@@ -40,6 +45,19 @@ export default function FilesList() {
 
   const handleUploadSuccess = () => {
     queryClient.invalidateQueries({ queryKey: ['files'] })
+  }
+
+  const handleTransform = (file: FileInfo) => {
+    setFileToTransform(file)
+    setShowTransformDialog(true)
+  }
+
+  const handleTransformSuccess = () => {
+    queryClient.invalidateQueries({ queryKey: ['files'] })
+  }
+
+  const handleViewTransformed = (fileId: string) => {
+    navigate(`/admin/files/${fileId}/transformed`)
   }
 
   return (
@@ -89,6 +107,8 @@ export default function FilesList() {
             onViewDetails={handleViewDetails}
             onDelete={handleDelete}
             onDownload={(fileId) => ingestService.downloadFile(fileId)}
+            onTransform={handleTransform}
+            onViewTransformed={handleViewTransformed}
           />
           
           <Pagination
@@ -116,6 +136,19 @@ export default function FilesList() {
         onClose={() => setShowUploadModal(false)}
         onSuccess={handleUploadSuccess}
       />
+
+      {showTransformDialog && fileToTransform && (
+        <TransformDialog
+          isOpen={showTransformDialog}
+          onClose={() => {
+            setShowTransformDialog(false)
+            setFileToTransform(null)
+          }}
+          fileId={fileToTransform.fileId}
+          fileName={fileToTransform.fileName}
+          onSuccess={handleTransformSuccess}
+        />
+      )}
     </div>
   )
 }

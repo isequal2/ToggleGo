@@ -40,7 +40,7 @@ export default function FileFilters({
             <option value="">All Statuses</option>
             <option value="UPLOADED">Uploaded</option>
             <option value="PROCESSING">Processing</option>
-            <option value="COMPLETED">Completed</option>
+            <option value="TRANSFORMED">Transformed</option>
             <option value="FAILED">Failed</option>
           </select>
         </div>

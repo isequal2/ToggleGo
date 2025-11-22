@@ -7,9 +7,11 @@ interface FileTableProps {
   onViewDetails: (file: FileInfo) => void
   onDelete: (fileId: string) => void
   onDownload: (fileId: string) => void
+  onTransform?: (file: FileInfo) => void
+  onViewTransformed?: (fileId: string) => void
 }
 
-export default function FileTable({ files, onViewDetails, onDelete, onDownload }: FileTableProps) {
+export default function FileTable({ files, onViewDetails, onDelete, onDownload, onTransform, onViewTransformed }: FileTableProps) {
   const confirm = useConfirmDialog()
   const formatSize = (bytes: number) => {
     if (bytes < 1024) return bytes + ' B'
@@ -32,7 +34,7 @@ export default function FileTable({ files, onViewDetails, onDelete, onDownload }
     const colors = {
       UPLOADED: 'bg-blue-100 text-blue-800',
       PROCESSING: 'bg-yellow-100 text-yellow-800',
-      COMPLETED: 'bg-green-100 text-green-800',
+      TRANSFORMED: 'bg-green-100 text-green-800',
       FAILED: 'bg-red-100 text-red-800',
       PENDING: 'bg-gray-100 text-gray-800' // Keep for backward compatibility
     }
@@ -101,6 +103,27 @@ export default function FileTable({ files, onViewDetails, onDelete, onDownload }
                         </svg>
                       )
                     },
+                    ...(file.status === 'UPLOADED' && onTransform ? [{
+                      label: 'Transform',
+                      onClick: () => onTransform(file),
+                      variant: 'info' as const,
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                      )
+                    }] : []),
+                    ...(file.status === 'TRANSFORMED' && onViewTransformed ? [{
+                      label: 'View Transformed',
+                      onClick: () => onViewTransformed(file.fileId),
+                      variant: 'success' as const,
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                      )
+                    }] : []),
                     {
                       label: 'Download',
                       onClick: () => onDownload(file.fileId),

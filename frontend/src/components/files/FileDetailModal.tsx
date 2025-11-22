@@ -49,7 +49,7 @@ export default function FileDetailModal({ fileId, onClose }: FileDetailModalProp
                 <span className={`mt-1 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                   file.status === 'UPLOADED' ? 'bg-blue-100 text-blue-800' :
                   file.status === 'PROCESSING' ? 'bg-yellow-100 text-yellow-800' :
-                  file.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
+                  file.status === 'TRANSFORMED' ? 'bg-green-100 text-green-800' :
                   file.status === 'FAILED' ? 'bg-red-100 text-red-800' :
                   'bg-gray-100 text-gray-800'
                 }`}>

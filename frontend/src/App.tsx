@@ -15,6 +15,7 @@ import PendingApprovalPage from './pages/auth/PendingApprovalPage'
 import MappingsList from './pages/admin/MappingsList'
 import TransformViewer from './pages/admin/SimulationViewer'
 import FilesList from './pages/admin/FilesList'
+import ViewTransformedFile from './pages/admin/ViewTransformedFile'
 import UserManagement from './pages/admin/UserManagement'
 import TenantManagement from './pages/admin/TenantManagement'
 import TenantApproval from './pages/admin/TenantApproval'
@@ -57,6 +58,7 @@ function App() {
             <Route index element={<Navigate to="dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="files" element={<FilesList />} />
+            <Route path="files/:fileId/transformed" element={<ViewTransformedFile />} />
             <Route path="mappings" element={<MappingsList />} />
             <Route path="users" element={<UserManagement />} />
             <Route path="tenants" element={<TenantManagement />} />
