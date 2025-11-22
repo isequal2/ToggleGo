@@ -52,6 +52,13 @@ public class TransformService {
         String tenantId = TenantContext.getCurrentTenantId();
         
         try {
+            // Update file status to PROCESSING
+            if (fileStatusService != null && fileId != null) {
+                logger.info("Updating file {} status to PROCESSING", fileId);
+                fileStatusService.updateFileStatus(tenantId, fileId, 
+                    com.togglegopayments.ingest.model.IngestedFile.IngestStatus.PROCESSING);
+            }
+            
             // Load mapping
             Optional<BankMapping> mappingOpt;
             if (mappingVersion != null) {
@@ -73,8 +80,15 @@ public class TransformService {
             // Apply transformation - parse canonical XML and apply mapping
             String transformedContent = applyMapping(mappingDef, storagePath);
             
-            // Store transformed file (would use StorageService in production)
-            String transformedPath = "transformed/" + tenantId + "/" + fileId + "_" + bankId + ".xml";
+            // Store transformed file
+            String transformedFileName = fileId + "_" + bankId + ".xml";
+            String transformedPath = storageService.storeFile(
+                tenantId, 
+                transformedFileName, 
+                new java.io.ByteArrayInputStream(transformedContent.getBytes(java.nio.charset.StandardCharsets.UTF_8)),
+                "application/xml",
+                transformedContent.getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+            );
             
             Map<String, Object> eventPayload = new HashMap<>();
             eventPayload.put("fileId", fileId);

@@ -58,7 +58,7 @@ class IngestServiceTest {
         // Then
         assertNotNull(result);
         assertEquals(fileName, result.getFileName());
-        assertEquals(IngestedFile.IngestStatus.COMPLETED, result.getStatus());
+        assertEquals(IngestedFile.IngestStatus.UPLOADED, result.getStatus());
         verify(repository, times(1)).save(any(IngestedFile.class));
         verify(eventPublisher, times(1)).publish(any(), anyString(), any());
     }

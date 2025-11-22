@@ -63,9 +63,9 @@ public class TransformEventListener {
             eventPayload.put("bankId", bankId);
             
             if (result.isSuccess()) {
-                // Update file status to COMPLETED
+                // Update file status to TRANSFORMED (file was already transformed, dispatch is just sending it)
                 if (fileId != null && tenantId != null) {
-                    fileStatusService.updateFileStatus(tenantId, fileId, IngestedFile.IngestStatus.COMPLETED);
+                    fileStatusService.updateFileStatus(tenantId, fileId, IngestedFile.IngestStatus.TRANSFORMED);
                 }
                 eventPayload.put("status", "SUCCESS");
                 eventPayload.put("receiptId", result.getReceiptId());

@@ -52,13 +52,9 @@ public class IngestEventListener {
             
             logger.info("Validating file: {} for tenant: {}", fileId, tenantId);
             
-            // Update status to PROCESSING
-            if (fileStatusService != null) {
-                logger.info("Updating file {} status to PROCESSING", fileId);
-                fileStatusService.updateFileStatus(tenantId, fileId, com.togglegopayments.ingest.model.IngestedFile.IngestStatus.PROCESSING);
-            } else {
-                logger.error("FileStatusService is null! Cannot update file status.");
-            }
+            // Note: File status remains UPLOADED after ingestion
+            // Status will only change to PROCESSING when user explicitly triggers transformation
+            // Validation happens but doesn't change the file status
             
             ValidationService.ValidationResult result = validationService.validateFile(storagePath, contentType);
             
@@ -69,11 +65,11 @@ public class IngestEventListener {
             if (result.isValid()) {
                 eventPayload.put("status", "VALID");
                 eventPublisher.publish(EventType.VALIDATION_SUCCESS, tenantId, eventPayload);
-                logger.info("Validation successful for file: {}", fileId);
+                logger.info("Validation successful for file: {}. File status remains UPLOADED.", fileId);
             } else {
                 eventPayload.put("status", "INVALID");
                 eventPayload.put("error", result.getErrorMessage());
-                // Update status to FAILED
+                // Update status to FAILED only if validation fails
                 if (fileStatusService != null) {
                     logger.info("Updating file {} status to FAILED due to validation failure", fileId);
                     fileStatusService.updateFileStatus(tenantId, fileId, com.togglegopayments.ingest.model.IngestedFile.IngestStatus.FAILED);
@@ -89,4 +85,3 @@ public class IngestEventListener {
         }
     }
 }
-

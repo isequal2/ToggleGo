@@ -90,7 +90,7 @@ public class IngestedFile extends TenantAware {
     }
     
     public enum IngestStatus {
-        UPLOADED, PROCESSING, COMPLETED, FAILED
+        UPLOADED, PROCESSING, TRANSFORMED, FAILED
     }
 }
 

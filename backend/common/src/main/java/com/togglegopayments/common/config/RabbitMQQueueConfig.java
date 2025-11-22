@@ -28,11 +28,23 @@ public class RabbitMQQueueConfig {
         return QueueBuilder.durable("audit-queue").build();
     }
     
+    @Bean(name = "transformQueue")
+    public Queue transformQueue() {
+        return QueueBuilder.durable("transform-queue").build();
+    }
+    
     @Bean
     public Binding validationBinding(@Qualifier("validationQueue") Queue queue, TopicExchange paymentsExchange) {
         return BindingBuilder.bind(queue)
                 .to(paymentsExchange)
                 .with("com.togglegopayments.ingest");
+    }
+    
+    @Bean
+    public Binding transformBinding(@Qualifier("transformQueue") Queue queue, TopicExchange paymentsExchange) {
+        return BindingBuilder.bind(queue)
+                .to(paymentsExchange)
+                .with("com.togglegopayments.transform.success");
     }
     
     @Bean
