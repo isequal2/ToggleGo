@@ -38,7 +38,19 @@ export default function UserForm({ user, onSave, onCancel }: UserFormProps) {
     onSave(formData)
   }
 
-  const availableRoles = ['TENANT_ADMIN', 'ADMIN', 'OPERATOR', 'VIEWER', 'BILLING_MANAGER']
+  const availableRoles = ['ADMIN', 'OPERATOR', 'VIEWER', 'BILLING_MANAGER']
+  
+  // Format role for display (but send original value to API)
+  const formatRoleForDisplay = (role: string) => {
+    const roleMap: Record<string, string> = {
+      'SUPER_ADMIN': 'Super Admin',
+      'ADMIN': 'Admin',
+      'OPERATOR': 'Operator',
+      'VIEWER': 'Viewer',
+      'BILLING_MANAGER': 'Billing Manager'
+    }
+    return roleMap[role] || role
+  }
 
   return (
     <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
@@ -122,7 +134,7 @@ export default function UserForm({ user, onSave, onCancel }: UserFormProps) {
                     }}
                     className="mr-2"
                   />
-                  <span className="text-sm text-gray-700">{role}</span>
+                  <span className="text-sm text-gray-700">{formatRoleForDisplay(role)}</span>
                 </label>
               ))}
             </div>

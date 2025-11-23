@@ -29,8 +29,15 @@ public class User extends TenantAware {
     @Column(name = "keycloak_user_id", unique = true)
     private String keycloakUserId;
     
+    @Column(name = "password_hash")
+    private String passwordHash;
+    
     @Column(name = "is_active", nullable = false)
     private Boolean isActive = true;
+    
+    @Column(name = "approval_status", nullable = false)
+    @Enumerated(EnumType.STRING)
+    private ApprovalStatus approvalStatus = ApprovalStatus.PENDING_APPROVAL;
     
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
@@ -78,6 +85,14 @@ public class User extends TenantAware {
         this.keycloakUserId = keycloakUserId;
     }
     
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+    
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+    
     public Boolean getIsActive() {
         return isActive;
     }
@@ -104,6 +119,14 @@ public class User extends TenantAware {
     
     public boolean hasRole(Role role) {
         return roles.contains(role);
+    }
+    
+    public ApprovalStatus getApprovalStatus() {
+        return approvalStatus;
+    }
+    
+    public void setApprovalStatus(ApprovalStatus approvalStatus) {
+        this.approvalStatus = approvalStatus;
     }
 }
 

@@ -1,15 +1,8 @@
+
 import ActionsDropdown from '../common/ActionsDropdown'
 import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
-
-interface User {
-  id: string
-  email: string
-  firstName?: string
-  lastName?: string
-  isActive: boolean
-  roles: string[]
-  createdAt: string
-}
+import { formatRole } from '../../utils/roleFormatter'
+import { User } from '../../services/userService'
 
 interface UserTableProps {
   users: User[]
@@ -17,15 +10,25 @@ interface UserTableProps {
   onAssignRoles: (id: string, roles: string[]) => void
   onResetPassword: (id: string) => void
   onToggleActive: (id: string, isActive: boolean) => void
+  onApprove?: (user: User) => void
+  onReject?: (user: User) => void
 }
 
-export default function UserTable({ users, onEdit, onAssignRoles, onResetPassword, onToggleActive }: UserTableProps) {
+export default function UserTable({
+  users,
+  onEdit,
+  onAssignRoles,
+  onResetPassword,
+  onToggleActive,
+  onApprove,
+  onReject
+}: UserTableProps) {
   const confirm = useConfirmDialog()
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { 
-      year: 'numeric', 
-      month: 'short', 
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
       day: 'numeric'
     })
   }
@@ -44,7 +47,7 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
         <thead className="bg-gray-50">
           <tr>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Email
+              User / Tenant
             </th>
             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
               Name
@@ -68,6 +71,9 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
             <tr key={user.id} className="hover:bg-gray-50">
               <td className="px-6 py-4 whitespace-nowrap">
                 <div className="text-sm font-medium text-gray-900">{user.email}</div>
+                {user.tenantId && (
+                  <div className="text-xs text-gray-500">Tenant: {user.tenantId}</div>
+                )}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {user.firstName} {user.lastName}
@@ -79,19 +85,28 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
                       key={role}
                       className="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800"
                     >
-                      {role}
+                      {formatRole(role)}
                     </span>
                   ))}
                 </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap">
-                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                  user.isActive 
-                    ? 'bg-green-100 text-green-800' 
+                <div className="flex flex-col space-y-1">
+                  <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full w-fit ${user.isActive
+                    ? 'bg-green-100 text-green-800'
                     : 'bg-gray-100 text-gray-800'
-                }`}>
-                  {user.isActive ? 'Active' : 'Inactive'}
-                </span>
+                    }`}>
+                    {user.isActive ? 'Active' : 'Inactive'}
+                  </span>
+                  {user.approvalStatus && user.approvalStatus !== 'APPROVED' && (
+                    <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full w-fit ${user.approvalStatus === 'PENDING_APPROVAL'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-red-100 text-red-800'
+                      }`}>
+                      {user.approvalStatus === 'PENDING_APPROVAL' ? 'Pending' : 'Rejected'}
+                    </span>
+                  )}
+                </div>
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                 {formatDate(user.createdAt)}
@@ -99,6 +114,26 @@ export default function UserTable({ users, onEdit, onAssignRoles, onResetPasswor
               <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <ActionsDropdown
                   actions={[
+                    ...(user.approvalStatus === 'PENDING_APPROVAL' && onApprove ? [{
+                      label: 'Approve',
+                      onClick: () => onApprove(user),
+                      variant: 'success' as const,
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )
+                    }] : []),
+                    ...(user.approvalStatus === 'PENDING_APPROVAL' && onReject ? [{
+                      label: 'Reject',
+                      onClick: () => onReject(user),
+                      variant: 'danger' as const,
+                      icon: (
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      )
+                    }] : []),
                     {
                       label: 'Edit',
                       onClick: () => onEdit(user),

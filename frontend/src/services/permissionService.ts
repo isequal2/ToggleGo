@@ -1,11 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json'
-  }
-})
+import api from './api'
 
 export enum Permission {
   FILES_VIEW = 'FILES_VIEW',

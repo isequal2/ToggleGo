@@ -1,5 +1,6 @@
 package com.togglegopayments.admin.config;
 
+import com.togglegopayments.admin.model.ApprovalStatus;
 import com.togglegopayments.admin.model.Role;
 import com.togglegopayments.admin.model.Tenant;
 import com.togglegopayments.admin.model.User;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +27,9 @@ public class DefaultAdminInitializer implements CommandLineRunner {
     
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     @Value("${app.default-tenant-id:default-tenant}")
     private String defaultTenantId;
@@ -71,19 +76,35 @@ public class DefaultAdminInitializer implements CommandLineRunner {
                     newUser.setFirstName("Admin");
                     newUser.setLastName("User");
                     newUser.setIsActive(true);
-                    newUser.setRoles(Set.of(Role.TENANT_ADMIN, Role.ADMIN));
+                    newUser.setApprovalStatus(ApprovalStatus.APPROVED);
+                    newUser.setRoles(Set.of(Role.ADMIN, Role.SUPER_ADMIN));
+                    // Set password hash
+                    newUser.setPasswordHash(passwordEncoder.encode(defaultAdminPassword));
                     return userRepository.save(newUser);
                 });
         
-        // Ensure admin user is active and has all roles
+        // Ensure admin user is active, approved, has all roles, and has password set
         boolean needsUpdate = false;
         if (!adminUser.getIsActive()) {
             adminUser.setIsActive(true);
             needsUpdate = true;
         }
-        if (!adminUser.getRoles().contains(Role.TENANT_ADMIN) || !adminUser.getRoles().contains(Role.ADMIN)) {
-            adminUser.setRoles(Set.of(Role.TENANT_ADMIN, Role.ADMIN));
+        if (adminUser.getApprovalStatus() != ApprovalStatus.APPROVED) {
+            adminUser.setApprovalStatus(ApprovalStatus.APPROVED);
             needsUpdate = true;
+        }
+        // Ensure user has both ADMIN and SUPER_ADMIN roles
+        if (!adminUser.getRoles().contains(Role.ADMIN) || !adminUser.getRoles().contains(Role.SUPER_ADMIN)) {
+            adminUser.setRoles(Set.of(Role.ADMIN, Role.SUPER_ADMIN));
+            needsUpdate = true;
+        }
+        // Always ensure password is set correctly (update on every startup to ensure it matches default)
+        String newPasswordHash = passwordEncoder.encode(defaultAdminPassword);
+        if (adminUser.getPasswordHash() == null || adminUser.getPasswordHash().isEmpty() || 
+            !passwordEncoder.matches(defaultAdminPassword, adminUser.getPasswordHash())) {
+            adminUser.setPasswordHash(newPasswordHash);
+            needsUpdate = true;
+            logger.info("Updating default admin user password");
         }
         if (needsUpdate) {
             logger.info("Updating default admin user permissions");

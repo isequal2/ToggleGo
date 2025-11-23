@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface SignupRequest {
   companyName: string
@@ -19,13 +11,25 @@ export interface SignupRequest {
   password: string
 }
 
+export interface UserSignupRequest {
+  tenantId?: string
+  domain?: string
+  email: string
+  firstName: string
+  lastName: string
+  password: string
+}
+
 export interface Tenant {
   id: string
   tenantId: string
   name: string
   domain?: string
+  contactEmail: string
+  contactPhone?: string
   status: 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE'
   subscriptionPlan: string
+  user?: User
 }
 
 export interface User {
@@ -34,6 +38,7 @@ export interface User {
   firstName?: string
   lastName?: string
   roles: string[]
+  isActive: boolean
 }
 
 export interface LoginResponse {
@@ -45,6 +50,11 @@ export interface LoginResponse {
 export const authService = {
   async signup(data: SignupRequest) {
     const response = await api.post('/auth/signup', data)
+    return response.data
+  },
+
+  async signupUser(data: UserSignupRequest) {
+    const response = await api.post('/auth/signup-user', data)
     return response.data
   },
 

@@ -7,11 +7,10 @@ export default function SignupForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
-    companyName: '',
+    companyName: '', // This will become tenant name
     domain: '',
-    contactEmail: '',
+    contactEmail: '', // This will be the user's email
     contactPhone: '',
-    email: '',
     firstName: '',
     lastName: '',
     password: '',
@@ -35,18 +34,18 @@ export default function SignupForm() {
     setLoading(true)
     try {
       const result = await authService.signup({
-        companyName: formData.companyName,
+        companyName: formData.companyName, // Will become tenant name
         domain: formData.domain,
-        contactEmail: formData.contactEmail,
+        contactEmail: formData.contactEmail, // User's email
         contactPhone: formData.contactPhone || undefined,
-        email: formData.email,
+        email: formData.contactEmail, // Use contactEmail as user email
         firstName: formData.firstName,
         lastName: formData.lastName,
         password: formData.password
       })
 
       // Redirect to pending approval page
-      navigate('/auth/pending-approval', { state: { tenantId: result.tenantId } })
+      navigate('/auth/pending-approval', { state: { tenantId: result.tenantId, email: formData.contactEmail } })
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create account. Please try again.')
     } finally {
@@ -67,7 +66,7 @@ export default function SignupForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Company Name *
+            Company Name (Tenant Name) *
           </label>
           <input
             type="text"
@@ -75,6 +74,7 @@ export default function SignupForm() {
             value={formData.companyName}
             onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            placeholder="Your company name"
           />
         </div>
 
@@ -94,7 +94,7 @@ export default function SignupForm() {
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Contact Email *
+            Email *
           </label>
           <input
             type="email"
@@ -102,7 +102,9 @@ export default function SignupForm() {
             value={formData.contactEmail}
             onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+            placeholder="your.email@example.com"
           />
+          <p className="mt-1 text-xs text-gray-500">This will be your login email</p>
         </div>
 
         <div>
@@ -113,23 +115,6 @@ export default function SignupForm() {
             type="tel"
             value={formData.contactPhone}
             onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-
-        <div className="border-t pt-4">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Admin User</h3>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Email *
-          </label>
-          <input
-            type="email"
-            required
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
             className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
           />
         </div>

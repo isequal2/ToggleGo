@@ -9,21 +9,15 @@ export function usePermissions() {
   })
 
   const hasPermission = (permission: Permission | string): boolean => {
-    // DISABLED: Always return true for testing
-    return true
-    // return permissions.has(permission)
+    return permissions.has(permission)
   }
 
   const hasAnyPermission = (requiredPermissions: (Permission | string)[]): boolean => {
-    // DISABLED: Always return true for testing
-    return true
-    // return requiredPermissions.some(perm => permissions.has(perm))
+    return requiredPermissions.some(perm => permissions.has(perm))
   }
 
   const hasAllPermissions = (requiredPermissions: (Permission | string)[]): boolean => {
-    // DISABLED: Always return true for testing
-    return true
-    // return requiredPermissions.every(perm => permissions.has(perm))
+    return requiredPermissions.every(perm => permissions.has(perm))
   }
 
   return {

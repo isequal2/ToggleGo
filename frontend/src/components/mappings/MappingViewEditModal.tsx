@@ -1,6 +1,7 @@
+
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { mappingService, MappingDetail } from '../../services/mappingService'
+import { mappingService } from '../../services/mappingService'
 import Modal from '../common/Modal'
 
 interface MappingViewEditModalProps {
@@ -19,7 +20,6 @@ export default function MappingViewEditModal({
   mode: initialMode
 }: MappingViewEditModalProps) {
   const queryClient = useQueryClient()
-  const [mode, setMode] = useState<'view' | 'edit'>(initialMode)
   const [mappingDef, setMappingDef] = useState('')
   const [isEditing, setIsEditing] = useState(false)
 
@@ -32,7 +32,6 @@ export default function MappingViewEditModal({
   useEffect(() => {
     if (mapping) {
       setMappingDef(mapping.mappingDefinition || '{}')
-      setMode(initialMode)
       setIsEditing(initialMode === 'edit')
     }
   }, [mapping, initialMode])
@@ -44,14 +43,13 @@ export default function MappingViewEditModal({
       queryClient.invalidateQueries({ queryKey: ['mappings'] })
       queryClient.invalidateQueries({ queryKey: ['mapping', bankId] })
       onClose()
-      setMode('view')
+      onClose()
       setIsEditing(false)
     }
   })
 
   const handleEdit = () => {
     setIsEditing(true)
-    setMode('edit')
   }
 
   const handleCancel = () => {
@@ -59,7 +57,6 @@ export default function MappingViewEditModal({
       setMappingDef(mapping.mappingDefinition || '{}')
     }
     setIsEditing(false)
-    setMode('view')
   }
 
   const handleSave = (e: React.FormEvent) => {
@@ -91,7 +88,7 @@ export default function MappingViewEditModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`${isEditing ? 'Edit' : 'View'} Mapping - ${bankId} v${version}`}
+      title={`${isEditing ? 'Edit' : 'View'} Mapping - ${bankId} v${version} `}
       size="xl"
     >
       {isLoading ? (
@@ -111,11 +108,10 @@ export default function MappingViewEditModal({
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-                mapping.isActive 
-                  ? 'bg-green-100 text-green-800' 
-                  : 'bg-gray-100 text-gray-800'
-              }`}>
+              <span className={`inline - flex px - 2 py - 1 text - xs font - semibold rounded - full ${mapping.isActive
+                ? 'bg-green-100 text-green-800'
+                : 'bg-gray-100 text-gray-800'
+                } `}>
                 {mapping.isActive ? 'Active' : 'Inactive'}
               </span>
             </div>

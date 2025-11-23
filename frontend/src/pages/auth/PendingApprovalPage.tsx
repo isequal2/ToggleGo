@@ -1,47 +1,35 @@
-import { useLocation } from 'react-router-dom'
+import React from 'react';
+import { Link } from 'react-router-dom';
 
-export default function PendingApprovalPage() {
-  const location = useLocation()
-  const tenantId = location.state?.tenantId
-
-  return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full bg-white shadow rounded-lg p-8 text-center">
-        <div className="mb-6">
-          <svg
-            className="mx-auto h-12 w-12 text-yellow-500"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
+export const PendingApprovalPage: React.FC = () => {
+    return (
+        <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+            <div className="sm:mx-auto sm:w-full sm:max-w-md">
+                <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10 text-center">
+                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-yellow-100">
+                        <svg className="h-6 w-6 text-yellow-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 className="mt-4 text-lg leading-6 font-medium text-gray-900">Account Pending Approval</h3>
+                    <div className="mt-2">
+                        <p className="text-sm text-gray-500">
+                            Your account has been created but is currently waiting for approval from a Super Administrator.
+                        </p>
+                        <p className="mt-2 text-sm text-gray-500">
+                            You will be notified once your account has been activated.
+                        </p>
+                    </div>
+                    <div className="mt-6">
+                        <Link
+                            to="/login"
+                            className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-base font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:text-sm"
+                        >
+                            Back to Login
+                        </Link>
+                    </div>
+                </div>
+            </div>
         </div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-4">Account Pending Approval</h2>
-        <p className="text-gray-600 mb-6">
-          Thank you for signing up! Your account has been created and is pending approval from our admin team.
-          {tenantId && (
-            <span className="block mt-2 text-sm">
-              Your tenant ID: <code className="bg-gray-100 px-2 py-1 rounded">{tenantId}</code>
-            </span>
-          )}
-        </p>
-        <p className="text-gray-600 mb-6">
-          You will receive an email notification once your account has been approved. This usually takes 1-2 business days.
-        </p>
-        <a
-          href="/"
-          className="inline-block bg-blue-600 text-white px-6 py-2 rounded-md font-medium hover:bg-blue-700"
-        >
-          Return to Home
-        </a>
-      </div>
-    </div>
-  )
-}
-
+    );
+};

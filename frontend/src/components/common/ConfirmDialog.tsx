@@ -6,7 +6,7 @@ interface ConfirmDialogProps {
   message: string
   confirmLabel?: string
   cancelLabel?: string
-  variant?: 'default' | 'danger' | 'warning'
+  variant?: 'default' | 'danger' | 'warning' | 'success'
   onConfirm: () => void
   onCancel: () => void
 }
@@ -27,6 +27,8 @@ export default function ConfirmDialog({
         return 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
       case 'warning':
         return 'bg-yellow-500 hover:bg-yellow-600 focus:ring-yellow-400 text-gray-900'
+      case 'success':
+        return 'bg-green-600 hover:bg-green-700 focus:ring-green-500'
       default:
         return 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
     }

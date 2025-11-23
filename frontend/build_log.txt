@@ -1,0 +1,22 @@
+
+> toggleg-payments-frontend@1.0.0 build
+> tsc && vite build
+
+src/__tests__/App.test.tsx(2,18): error TS6133: 'screen' is declared but its value is never read.
+src/components/auth/UserSignupForm.tsx(40,13): error TS6133: 'result' is declared but its value is never read.
+src/components/common/ProtectedRoute.tsx(1,10): error TS6133: 'Navigate' is declared but its value is never read.
+src/components/common/ProtectedRoute.tsx(9,52): error TS6133: 'requireActive' is declared but its value is never read.
+src/components/common/ProtectedRoute.tsx(10,9): error TS6198: All destructured elements are unused.
+src/components/common/ProtectedRoute.tsx(11,9): error TS6133: 'location' is declared but its value is never read.
+src/components/common/RequirePermission.tsx(1,26): error TS2459: Module '"../../hooks/usePermissions"' declares 'Permission' locally, but it is not exported.
+src/components/common/RequireRole.tsx(9,49): error TS6133: 'roles' is declared but its value is never read.
+src/components/common/RequireRole.tsx(9,56): error TS6133: 'fallback' is declared but its value is never read.
+src/components/common/RequireRole.tsx(10,9): error TS6133: 'user' is declared but its value is never read.
+src/components/mappings/MappingViewEditModal.tsx(3,26): error TS6133: 'MappingDetail' is declared but its value is never read.
+src/components/mappings/MappingViewEditModal.tsx(22,10): error TS6133: 'mode' is declared but its value is never read.
+src/contexts/AuthContext.tsx(3,32): error TS6133: 'ImpersonationContext' is declared but its value is never read.
+src/hooks/usePermissions.ts(11,26): error TS6133: 'permission' is declared but its value is never read.
+src/hooks/usePermissions.ts(17,29): error TS6133: 'requiredPermissions' is declared but its value is never read.
+src/hooks/usePermissions.ts(23,30): error TS6133: 'requiredPermissions' is declared but its value is never read.
+src/pages/admin/SettingsPage.tsx(2,20): error TS6133: 'useMutation' is declared but its value is never read.
+src/pages/admin/SettingsPage.tsx(6,9): error TS6133: 'queryClient' is declared but its value is never read.

@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useCallback, ReactNode } from 'react'
 import ConfirmDialog from '../components/common/ConfirmDialog'
 
-type ConfirmVariant = 'default' | 'danger' | 'warning'
+type ConfirmVariant = 'default' | 'danger' | 'warning' | 'success'
 
 interface ConfirmOptions {
   title?: string

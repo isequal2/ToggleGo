@@ -1,9 +1,11 @@
 package com.togglegopayments.admin.controller;
 
+import com.togglegopayments.admin.model.Role;
 import com.togglegopayments.admin.model.Tenant;
+import com.togglegopayments.admin.model.User;
 import com.togglegopayments.admin.repository.TenantRepository;
+import com.togglegopayments.admin.repository.UserRepository;
 import com.togglegopayments.admin.service.AuthService;
-import com.togglegopayments.common.util.TenantContext;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -18,6 +20,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -28,10 +32,12 @@ public class TenantController {
     
     private final TenantRepository tenantRepository;
     private final AuthService authService;
+    private final UserRepository userRepository;
     
-    public TenantController(TenantRepository tenantRepository, AuthService authService) {
+    public TenantController(TenantRepository tenantRepository, AuthService authService, UserRepository userRepository) {
         this.tenantRepository = tenantRepository;
         this.authService = authService;
+        this.userRepository = userRepository;
     }
     
     @GetMapping
@@ -91,6 +97,23 @@ public class TenantController {
             map.put("contactEmail", tenant.getContactEmail());
             map.put("contactPhone", tenant.getContactPhone() != null ? tenant.getContactPhone() : "");
             map.put("createdAt", tenant.getCreatedAt().toString());
+            
+            // Find the pending user for this tenant
+            List<User> pendingUsers = userRepository.findAll().stream()
+                    .filter(u -> u.getTenantId().equals(tenant.getTenantId()) && 
+                                u.getApprovalStatus() == com.togglegopayments.admin.model.ApprovalStatus.PENDING_APPROVAL)
+                    .collect(Collectors.toList());
+            
+            if (!pendingUsers.isEmpty()) {
+                User user = pendingUsers.get(0);
+                Map<String, Object> userInfo = new HashMap<>();
+                userInfo.put("id", user.getId().toString());
+                userInfo.put("email", user.getEmail());
+                userInfo.put("firstName", user.getFirstName());
+                userInfo.put("lastName", user.getLastName());
+                map.put("user", userInfo);
+            }
+            
             return map;
         }).collect(Collectors.toList());
         
@@ -120,15 +143,27 @@ public class TenantController {
     
     @PutMapping("/{id}/approve")
     @PreAuthorize("hasRole('SUPER_ADMIN')")
-    @Operation(summary = "Approve tenant")
-    public ResponseEntity<Map<String, Object>> approveTenant(@PathVariable UUID id) {
+    @Operation(summary = "Approve tenant and assign roles to user")
+    public ResponseEntity<Map<String, Object>> approveTenant(
+            @PathVariable UUID id,
+            @RequestBody(required = false) Map<String, Object> request) {
         Tenant tenant = tenantRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant not found"));
         
-        authService.approveTenant(tenant.getTenantId());
+        // Extract roles from request (default to ADMIN if not provided)
+        Set<Role> roles = Set.of(Role.ADMIN);
+        if (request != null && request.containsKey("roles")) {
+            @SuppressWarnings("unchecked")
+            List<String> roleStrings = (List<String>) request.get("roles");
+            roles = roleStrings.stream()
+                    .map(Role::valueOf)
+                    .collect(java.util.stream.Collectors.toSet());
+        }
+        
+        authService.approveTenant(tenant.getTenantId(), roles);
         
         return ResponseEntity.ok(Map.of(
-                "message", "Tenant approved successfully",
+                "message", "Tenant and user approved successfully",
                 "status", "ACTIVE"
         ));
     }

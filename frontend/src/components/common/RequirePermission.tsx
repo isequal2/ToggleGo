@@ -1,4 +1,5 @@
-import { usePermissions, Permission } from '../../hooks/usePermissions'
+import { usePermissions } from '../../hooks/usePermissions'
+import { Permission } from '../../services/permissionService'
 
 interface RequirePermissionProps {
   children: React.ReactNode
@@ -8,9 +9,9 @@ interface RequirePermissionProps {
   permissions?: (Permission | string)[]
 }
 
-export default function RequirePermission({ 
-  children, 
-  permission, 
+export default function RequirePermission({
+  children,
+  permission,
   fallback,
   requireAll = false,
   permissions: permissionsList
@@ -24,7 +25,7 @@ export default function RequirePermission({
   let hasAccess = false
 
   if (permissionsList && permissionsList.length > 0) {
-    hasAccess = requireAll 
+    hasAccess = requireAll
       ? hasAllPermissions(permissionsList)
       : hasAnyPermission(permissionsList)
   } else {

@@ -1,5 +1,6 @@
 package com.togglegopayments.admin.service;
 
+import com.togglegopayments.admin.model.ApprovalStatus;
 import com.togglegopayments.admin.model.Role;
 import com.togglegopayments.admin.model.Tenant;
 import com.togglegopayments.admin.model.User;
@@ -9,12 +10,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class AuthService {
@@ -29,6 +34,9 @@ public class AuthService {
     
     @Autowired
     private KeycloakService keycloakService;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
     
     @Transactional
     public Tenant createTenant(String name, String domain, String contactEmail, String contactPhone) {
@@ -77,7 +85,7 @@ public class AuthService {
         
         // Create user in Keycloak (skip if Keycloak not available for development)
         String keycloakUserId = null;
-        if (tenant.getKeycloakRealmId() != null) {
+        if (tenant.getKeycloakRealmId() != null && initialRole != null) {
             try {
                 keycloakUserId = keycloakService.createUser(
                         tenant.getKeycloakRealmId(),
@@ -87,7 +95,7 @@ public class AuthService {
                         password
                 );
                 
-                // Assign role in Keycloak
+                // Assign role in Keycloak only if role is provided
                 keycloakService.assignRole(tenant.getKeycloakRealmId(), keycloakUserId, initialRole.name());
             } catch (Exception e) {
                 logger.warn("Failed to create user in Keycloak (continuing without Keycloak for development): {}", email, e);
@@ -102,11 +110,70 @@ public class AuthService {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setKeycloakUserId(keycloakUserId);
+        // Hash password for development mode (when Keycloak is not available)
+        if (password != null && !password.isEmpty()) {
+            user.setPasswordHash(passwordEncoder.encode(password));
+        }
         user.setIsActive(true);
-        user.addRole(initialRole);
+        user.setApprovalStatus(ApprovalStatus.APPROVED); // Admin-created users are auto-approved
+        if (initialRole != null) {
+            user.addRole(initialRole);
+        }
         
         user = userRepository.save(user);
         logger.info("Created user: {} for tenant: {}", email, tenantId);
+        return user;
+    }
+    
+    @Transactional
+    public User createUser(String tenantId, String email, String firstName, String lastName, String password, Role initialRole, ApprovalStatus approvalStatus, boolean isActive) {
+        Tenant tenant = tenantRepository.findByTenantId(tenantId)
+                .orElseThrow(() -> new IllegalArgumentException("Tenant not found: " + tenantId));
+        
+        if (userRepository.existsByTenantIdAndEmail(tenantId, email)) {
+            throw new IllegalArgumentException("User already exists: " + email);
+        }
+        
+        // Create user in Keycloak (skip if Keycloak not available for development)
+        String keycloakUserId = null;
+        if (tenant.getKeycloakRealmId() != null && initialRole != null) {
+            try {
+                keycloakUserId = keycloakService.createUser(
+                        tenant.getKeycloakRealmId(),
+                        email,
+                        firstName,
+                        lastName,
+                        password
+                );
+                
+                // Assign role in Keycloak only if role is provided
+                keycloakService.assignRole(tenant.getKeycloakRealmId(), keycloakUserId, initialRole.name());
+            } catch (Exception e) {
+                logger.warn("Failed to create user in Keycloak (continuing without Keycloak for development): {}", email, e);
+                // Don't throw - allow user creation without Keycloak for development
+            }
+        }
+        
+        // Create user in database
+        User user = new User();
+        user.setTenantId(tenantId);
+        user.setEmail(email);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setKeycloakUserId(keycloakUserId);
+        // Hash password for development mode (when Keycloak is not available)
+        if (password != null && !password.isEmpty()) {
+            user.setPasswordHash(passwordEncoder.encode(password));
+        }
+        user.setIsActive(isActive);
+        user.setApprovalStatus(approvalStatus);
+        // Only add role if provided (for signup, role will be assigned during approval)
+        if (initialRole != null) {
+            user.addRole(initialRole);
+        }
+        
+        user = userRepository.save(user);
+        logger.info("Created user: {} for tenant: {} with approval status: {}", email, tenantId, approvalStatus);
         return user;
     }
     
@@ -156,12 +223,40 @@ public class AuthService {
     }
     
     @Transactional
-    public void approveTenant(String tenantId) {
+    public void approveTenant(String tenantId, Set<Role> userRoles) {
         Tenant tenant = tenantRepository.findByTenantId(tenantId)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant not found: " + tenantId));
         
         tenant.setStatus(Tenant.TenantStatus.ACTIVE);
         tenantRepository.save(tenant);
+        
+        // Find and approve the user who signed up for this tenant
+        // The user should be the one with PENDING_APPROVAL status in this tenant
+        List<User> pendingUsers = userRepository.findAll().stream()
+                .filter(u -> u.getTenantId().equals(tenantId) && 
+                            u.getApprovalStatus() == ApprovalStatus.PENDING_APPROVAL)
+                .collect(Collectors.toList());
+        
+        if (!pendingUsers.isEmpty()) {
+            // Approve the first pending user (the one who signed up)
+            User user = pendingUsers.get(0);
+            user.setApprovalStatus(ApprovalStatus.APPROVED);
+            user.setIsActive(true);
+            
+            // Assign roles chosen by superadmin
+            if (userRoles != null && !userRoles.isEmpty()) {
+                user.setRoles(userRoles);
+            } else {
+                // Default to ADMIN if no roles specified
+                user.setRoles(Set.of(Role.ADMIN));
+            }
+            
+            userRepository.save(user);
+            logger.info("Approved tenant: {} and user: {} with roles: {}", tenantId, user.getEmail(), userRoles);
+        } else {
+            logger.warn("No pending users found for tenant: {}", tenantId);
+        }
+        
         logger.info("Approved tenant: {}", tenantId);
     }
     
@@ -192,6 +287,19 @@ public class AuthService {
     public Tenant getTenantById(String tenantId) {
         return tenantRepository.findByTenantId(tenantId)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant not found: " + tenantId));
+    }
+    
+    public Optional<Tenant> findTenantByDomain(String domain) {
+        return tenantRepository.findByDomain(domain);
+    }
+    
+    public boolean verifyPassword(User user, String rawPassword) {
+        if (user.getPasswordHash() == null || user.getPasswordHash().isEmpty()) {
+            // If no password hash, check Keycloak (for production)
+            // For development, return false if no password is set
+            return false;
+        }
+        return passwordEncoder.matches(rawPassword, user.getPasswordHash());
     }
 }
 

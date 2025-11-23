@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { User } from './authService'
 
 const api = axios.create({
   baseURL: '/api/v1',
@@ -18,6 +19,7 @@ export interface Tenant {
   status: 'PENDING_APPROVAL' | 'ACTIVE' | 'SUSPENDED' | 'INACTIVE'
   subscriptionPlan: string
   createdAt: string
+  user?: User
 }
 
 export interface PageResponse<T> {
@@ -35,7 +37,7 @@ export const tenantService = {
       size: size.toString()
     })
     if (status) params.append('status', status)
-    
+
     const response = await api.get(`/tenants?${params.toString()}`)
     return response.data
   },
@@ -50,8 +52,9 @@ export const tenantService = {
     return response.data
   },
 
-  async approveTenant(id: string): Promise<void> {
-    await api.put(`/tenants/${id}/approve`)
+  async approveTenant(id: string, roles?: string[]): Promise<void> {
+    const body = roles && roles.length > 0 ? { roles } : {}
+    await api.put(`/tenants/${id}/approve`, body)
   },
 
   async suspendTenant(id: string): Promise<void> {

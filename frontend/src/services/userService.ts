@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface User {
   id: string
@@ -15,6 +7,8 @@ export interface User {
   lastName?: string
   isActive: boolean
   roles: string[]
+  tenantId?: string
+  approvalStatus?: 'PENDING_APPROVAL' | 'APPROVED' | 'REJECTED'
   createdAt: string
 }
 
@@ -33,7 +27,7 @@ export const userService = {
       size: size.toString()
     })
     if (email) params.append('email', email)
-    
+
     const response = await api.get(`/users?${params.toString()}`)
     return response.data
   },
@@ -69,6 +63,23 @@ export const userService = {
 
   async resetPassword(id: string, newPassword: string): Promise<void> {
     await api.post(`/users/${id}/reset-password`, { newPassword })
+  },
+
+  async getPendingApproval(page: number = 0, size: number = 20): Promise<PageResponse<User>> {
+    const params = new URLSearchParams({
+      page: page.toString(),
+      size: size.toString()
+    })
+    const response = await api.get(`/users/pending-approval?${params.toString()}`)
+    return response.data
+  },
+
+  async approveUser(id: string, roles?: string[]): Promise<void> {
+    await api.put(`/users/${id}/approve`, { roles })
+  },
+
+  async rejectUser(id: string): Promise<void> {
+    await api.put(`/users/${id}/reject`)
   }
 }
 

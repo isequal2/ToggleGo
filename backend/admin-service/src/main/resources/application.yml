@@ -4,8 +4,10 @@ server:
 spring:
   application:
     name: admin-service
+  main:
+    allow-bean-definition-overriding: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/togglegopayments
+    url: jdbc:postgresql://localhost:5433/togglegopayments
     username: togglegouser
     password: togglegopass
     driver-class-name: org.postgresql.Driver

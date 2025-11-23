@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { authService } from '../../services/authService'
 
 export default function SettingsPage() {
-  const queryClient = useQueryClient()
+  // const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'notifications'>('profile')
-  
+
   const { data: tenant } = useQuery({
     queryKey: ['currentTenant'],
     queryFn: () => authService.getCurrentTenant()
@@ -22,11 +22,10 @@ export default function SettingsPage() {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-6 py-3 text-sm font-medium border-b-2 ${
-                  activeTab === tab
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
+                className={`px-6 py-3 text-sm font-medium border-b-2 ${activeTab === tab
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
               >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </button>

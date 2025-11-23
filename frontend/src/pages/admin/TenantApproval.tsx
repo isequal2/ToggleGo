@@ -1,11 +1,14 @@
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { tenantService } from '../../services/tenantService'
 import RequireRole from '../../components/common/RequireRole'
 import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
+import TenantApprovalModal from '../../components/admin/TenantApprovalModal'
 
 export default function TenantApproval() {
   const queryClient = useQueryClient()
   const confirm = useConfirmDialog()
+  const [approvalModal, setApprovalModal] = useState<any>(null)
 
   const { data: pendingTenants, isLoading } = useQuery({
     queryKey: ['pendingTenants'],
@@ -13,10 +16,11 @@ export default function TenantApproval() {
   })
 
   const approveMutation = useMutation({
-    mutationFn: (id: string) => tenantService.approveTenant(id),
+    mutationFn: ({ id, roles }: { id: string; roles: string[] }) => tenantService.approveTenant(id, roles),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pendingTenants'] })
       queryClient.invalidateQueries({ queryKey: ['tenants'] })
+      setApprovalModal(null)
     }
   })
 
@@ -56,18 +60,19 @@ export default function TenantApproval() {
                   <p><strong>Phone:</strong> {tenant.contactPhone || 'N/A'}</p>
                   <p><strong>Created:</strong> {new Date(tenant.createdAt).toLocaleDateString()}</p>
                 </div>
+                {tenant.user && (
+                  <div className="mb-4 p-3 bg-gray-50 rounded-md">
+                    <p className="text-xs font-medium text-gray-700 mb-1">User</p>
+                    <p className="text-sm text-gray-900">
+                      {tenant.user.firstName} {tenant.user.lastName}
+                    </p>
+                    <p className="text-xs text-gray-600">{tenant.user.email}</p>
+                  </div>
+                )}
                 <div className="flex space-x-2">
                   <button
-                    onClick={async () => {
-                      const ok = await confirm({
-                        title: 'Approve Tenant',
-                        message: `Approve ${tenant.name}?`,
-                        confirmLabel: 'Approve',
-                        variant: 'success'
-                      })
-                      if (ok) {
-                        approveMutation.mutate(tenant.id)
-                      }
+                    onClick={() => {
+                      setApprovalModal(tenant)
                     }}
                     className="flex-1 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
                   >
@@ -93,6 +98,16 @@ export default function TenantApproval() {
               </div>
             ))}
           </div>
+        )}
+
+        {approvalModal && (
+          <TenantApprovalModal
+            tenant={approvalModal}
+            onApprove={(roles) => {
+              approveMutation.mutate({ id: approvalModal.id, roles })
+            }}
+            onCancel={() => setApprovalModal(null)}
+          />
         )}
       </div>
     </RequireRole>

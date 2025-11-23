@@ -1,19 +1,27 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { userService } from '../../services/userService'
+import { userService, User } from '../../services/userService'
 import UserTable from '../../components/users/UserTable'
 import UserForm from '../../components/users/UserForm'
 import Pagination from '../../components/common/Pagination'
 import RequirePermission from '../../components/common/RequirePermission'
 import { Permission } from '../../services/permissionService'
+import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
+
+const AVAILABLE_ROLES = ['ADMIN', 'OPERATOR', 'VIEWER', 'BILLING_MANAGER']
 
 export default function UserManagement() {
   const queryClient = useQueryClient()
+  const confirm = useConfirmDialog()
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [emailFilter, setEmailFilter] = useState<string>('')
   const [showForm, setShowForm] = useState(false)
   const [editingUser, setEditingUser] = useState<any>(null)
+
+  // Approval state
+  const [approvingUser, setApprovingUser] = useState<User | null>(null)
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(['ADMIN'])
 
   const { data, isLoading } = useQuery({
     queryKey: ['users', page, size, emailFilter],
@@ -60,6 +68,30 @@ export default function UserManagement() {
       queryClient.invalidateQueries({ queryKey: ['users'] })
     }
   })
+
+  const approveMutation = useMutation({
+    mutationFn: ({ id, roles }: { id: string; roles: string[] }) => userService.approveUser(id, roles),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      setApprovingUser(null)
+      setSelectedRoles(['ADMIN'])
+    }
+  })
+
+  const rejectMutation = useMutation({
+    mutationFn: (id: string) => userService.rejectUser(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+    }
+  })
+
+  const handleRoleToggle = (role: string) => {
+    setSelectedRoles(prev =>
+      prev.includes(role)
+        ? prev.filter(r => r !== role)
+        : [...prev, role]
+    )
+  }
 
   return (
     <RequirePermission permission={Permission.USERS_VIEW}>
@@ -132,8 +164,23 @@ export default function UserManagement() {
                 }
               }}
               onToggleActive={(id, isActive) => toggleActiveMutation.mutate({ id, isActive })}
+              onApprove={(user) => {
+                setApprovingUser(user)
+                setSelectedRoles(['ADMIN'])
+              }}
+              onReject={async (user) => {
+                const ok = await confirm({
+                  title: 'Reject User',
+                  message: `Reject ${user.firstName} ${user.lastName} (${user.email})?`,
+                  confirmLabel: 'Reject',
+                  variant: 'danger'
+                })
+                if (ok) {
+                  rejectMutation.mutate(user.id)
+                }
+              }}
             />
-            
+
             <Pagination
               currentPage={page}
               totalPages={data.totalPages}
@@ -159,6 +206,50 @@ export default function UserManagement() {
               setEditingUser(null)
             }}
           />
+        )}
+
+        {/* Approval Modal */}
+        {approvingUser && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50 flex items-center justify-center">
+            <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md">
+              <h3 className="text-lg font-medium text-gray-900 mb-4">
+                Approve User: {approvingUser.email}
+              </h3>
+
+              <div className="mb-4">
+                <p className="text-sm text-gray-500 mb-2">Select roles to assign:</p>
+                <div className="space-y-2">
+                  {AVAILABLE_ROLES.map(role => (
+                    <label key={role} className="flex items-center space-x-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedRoles.includes(role)}
+                        onChange={() => handleRoleToggle(role)}
+                        className="rounded text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="text-sm text-gray-700">{role}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end space-x-3">
+                <button
+                  onClick={() => setApprovingUser(null)}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => approveMutation.mutate({ id: approvingUser.id, roles: selectedRoles })}
+                  disabled={approveMutation.isPending || selectedRoles.length === 0}
+                  className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50"
+                >
+                  {approveMutation.isPending ? 'Approving...' : 'Confirm Approval'}
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
     </RequirePermission>
