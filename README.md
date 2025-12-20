@@ -21,17 +21,19 @@ ToggleGo follows a modular, event-driven architecture using **Java (Spring Boot)
 - **Maven 3.8+**
 
 ### 2. Infrastructure Setup
-Start the required services (PostgreSQL, RabbitMQ, MinIO):
-```bash
-docker-compose -f docker-compose.monolith.yml up -d
-```
+1. **Configure Environment**: Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
+2. **Start Services**: Start PostgreSQL, RabbitMQ, and MinIO:
+   ```bash
+   docker-compose -f docker-compose.monolith.yml up -d
+   ```
 
 ### 3. Build & Run Backend
+Load environment variables and run the monolith from the project root:
 ```bash
-cd backend
-mvn clean install -DskipTests
-cd monolith-service
-mvn spring-boot:run
+export $(grep -v '^#' .env | xargs) && cd backend && mvn spring-boot:run -pl monolith-service
 ```
 *Backend runs at: http://localhost:8080*
 
@@ -51,8 +53,12 @@ npm run dev
 ### Default Admin Account
 A super-admin account is initialized on startup:
 - **Email**: `admin@togglegopayments.com`
-- **Password**: `[configured-password]` (See `application.yml`)
+- **Password**: Determined by `APP_DEFAULT_ADMIN_PASSWORD` in your `.env` (Default: `admin123`)
 - **Login URL**: http://localhost:3000/auth/login
+
+> [!IMPORTANT]
+> Ensure `SPRING_PROFILES_ACTIVE=dev` is set in your `.env` to enable the development authentication filter and admin initializer.
+
 
 ---
 
