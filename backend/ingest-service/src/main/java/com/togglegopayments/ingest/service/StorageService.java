@@ -14,26 +14,26 @@ import java.util.UUID;
 
 @Service
 public class StorageService {
-    
+
     private static final Logger logger = LoggerFactory.getLogger(StorageService.class);
-    
+
     private final MinioClient minioClient;
     private final String bucketName;
-    
+
     public StorageService(
             @Value("${storage.minio.endpoint:http://localhost:9000}") String endpoint,
-            @Value("${storage.minio.access-key:minioadmin}") String accessKey,
-            @Value("${storage.minio.secret-key:minioadmin}") String secretKey,
+            @Value("${storage.minio.access-key:[access-key]}") String accessKey,
+            @Value("${storage.minio.secret-key:[secret-key]}") String secretKey,
             @Value("${storage.bucket-name:payments}") String bucketName) {
         this.bucketName = bucketName;
         this.minioClient = MinioClient.builder()
                 .endpoint(endpoint)
                 .credentials(accessKey, secretKey)
                 .build();
-        
+
         initializeBucket();
     }
-    
+
     private void initializeBucket() {
         try {
             if (!minioClient.bucketExists(io.minio.BucketExistsArgs.builder()
@@ -49,10 +49,10 @@ public class StorageService {
             throw new RuntimeException("Storage initialization failed", e);
         }
     }
-    
+
     public String storeFile(String tenantId, String fileName, InputStream inputStream, String contentType, long size) {
         String objectName = String.format("%s/%s/%s", tenantId, UUID.randomUUID(), fileName);
-        
+
         try {
             minioClient.putObject(PutObjectArgs.builder()
                     .bucket(bucketName)
@@ -60,7 +60,7 @@ public class StorageService {
                     .stream(inputStream, size, -1)
                     .contentType(contentType)
                     .build());
-            
+
             logger.info("Stored file: {} for tenant: {}", objectName, tenantId);
             return objectName;
         } catch (Exception e) {
@@ -68,7 +68,7 @@ public class StorageService {
             throw new RuntimeException("File storage failed", e);
         }
     }
-    
+
     public InputStream retrieveFile(String storagePath) {
         try {
             return minioClient.getObject(GetObjectArgs.builder()
@@ -80,7 +80,7 @@ public class StorageService {
             throw new RuntimeException("File retrieval failed", e);
         }
     }
-    
+
     public void deleteFile(String storagePath) {
         try {
             minioClient.removeObject(RemoveObjectArgs.builder()
@@ -94,4 +94,3 @@ public class StorageService {
         }
     }
 }
-

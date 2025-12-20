@@ -30,17 +30,17 @@ postgresql:
   auth:
     database: togglegopayments
     username: togglegouser
-    password: togglegopass
+    password: "[database-password]"
 
 rabbitmq:
   enabled: true
   auth:
     username: togglegouser
-    password: togglegopass
+    password: "[rabbitmq-password]"
 
 minio:
   enabled: true
   auth:
     rootUser: minioadmin
-    rootPassword: minioadmin
+    rootPassword: "[minio-password]"
 

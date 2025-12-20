@@ -31,13 +31,13 @@ spec:
         - name: SPRING_DATASOURCE_USERNAME
           value: "togglegouser"
         - name: SPRING_DATASOURCE_PASSWORD
-          value: "togglegopass"
+          value: {{ $.Values.postgresql.auth.password | quote }}
         - name: SPRING_RABBITMQ_HOST
           value: "rabbitmq"
         - name: SPRING_RABBITMQ_USERNAME
           value: "togglegouser"
         - name: SPRING_RABBITMQ_PASSWORD
-          value: "togglegopass"
+          value: {{ $.Values.rabbitmq.auth.password | quote }}
         livenessProbe:
           httpGet:
             path: /actuator/health

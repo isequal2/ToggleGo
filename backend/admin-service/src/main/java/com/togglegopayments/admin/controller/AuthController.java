@@ -204,8 +204,8 @@ public class AuthController {
     @Operation(summary = "Get current user information")
     public ResponseEntity<Map<String, Object>> getCurrentUser() {
         try {
-            // For development: try to get from tenant context or use default
-            String tenantId = TenantContext.getCurrentTenantId();
+            // For development: log the current tenant context
+            logger.debug("Current tenant in context: {}", TenantContext.getCurrentTenantId());
 
             // Try to get user from context, or use a default for development
             try {

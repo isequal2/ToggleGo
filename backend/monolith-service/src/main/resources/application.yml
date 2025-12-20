@@ -8,8 +8,8 @@ spring:
     allow-bean-definition-overriding: true
   datasource:
     url: jdbc:postgresql://localhost:5433/togglegopayments
-    username: togglegouser
-    password: togglegopass
+    username: ${DB_USERNAME:togglegouser}
+    password: ${DB_PASSWORD:[password]}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -20,10 +20,10 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: togglegouser
-    password: togglegopass
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:togglegouser}
+    password: ${RABBITMQ_PASSWORD:[password]}
     exchange: payments-exchange
     listener:
       simple:
@@ -31,13 +31,13 @@ spring:
 
 storage:
   minio:
-    endpoint: http://localhost:9000
-    access-key: minioadmin
-    secret-key: minioadmin
-  bucket-name: payments
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:[password]}
+    secret-key: ${MINIO_SECRET_KEY:[password]}
+  bucket-name: ${MINIO_BUCKET:payments}
 
 dispatch:
-  dry-run: false
+  dry-run: ${DISPATCH_DRY_RUN:false}
 
 springdoc:
   api-docs:
@@ -57,7 +57,7 @@ management:
 logging:
   level:
     root: INFO
-    com.togglegopayments: DEBUG
+    com.togglegopayments: ${LOG_LEVEL:DEBUG}
   pattern:
     json: true
   file:
@@ -66,13 +66,13 @@ logging:
     max-history: 30
 
 app:
-  default-tenant-id: default-tenant
+  default-tenant-id: ${DEFAULT_TENANT_ID:default-tenant}
 
 keycloak:
-  server-url: http://localhost:8080
-  realm: master
-  client-id: admin-cli
-  client-secret: 
-  admin-username: admin
-  admin-password: admin
+  server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8080}
+  realm: ${KEYCLOAK_REALM:master}
+  client-id: ${KEYCLOAK_CLIENT_ID:admin-cli}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+  admin-username: ${KEYCLOAK_ADMIN_USERNAME:admin}
+  admin-password: ${KEYCLOAK_ADMIN_PASSWORD:admin}
 

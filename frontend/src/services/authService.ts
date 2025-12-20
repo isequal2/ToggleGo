@@ -76,8 +76,8 @@ export const authService = {
   // Keycloak login redirect (for production)
   getKeycloakLoginUrl(redirectUri: string): string {
     // This would be configured based on your Keycloak setup
-    const keycloakUrl = 'http://localhost:8080/realms/togglegopayments/protocol/openid-connect/auth'
-    const clientId = 'togglegopayments-client'
+    const keycloakUrl = import.meta.env.VITE_KEYCLOAK_AUTH_URL || 'http://localhost:8080/realms/togglegopayments/protocol/openid-connect/auth'
+    const clientId = import.meta.env.VITE_KEYCLOAK_CLIENT_ID || 'togglegopayments-client'
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,

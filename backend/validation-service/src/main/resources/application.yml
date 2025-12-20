@@ -5,20 +5,24 @@ spring:
   application:
     name: validation-service
   rabbitmq:
-    host: localhost
-    port: 5672
-    username: togglegouser
-    password: togglegopass
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:togglegouser}
+    password: ${RABBITMQ_PASSWORD:[password]}
     exchange: payments-exchange
     listener:
       simple:
         default-requeue-rejected: false
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
 
 storage:
   minio:
-    endpoint: http://localhost:9000
-    access-key: minioadmin
-    secret-key: minioadmin
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:[password]}
+    secret-key: ${MINIO_SECRET_KEY:[password]}
   bucket-name: payments
 
 logging:

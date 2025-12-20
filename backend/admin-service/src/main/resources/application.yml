@@ -8,8 +8,8 @@ spring:
     allow-bean-definition-overriding: true
   datasource:
     url: jdbc:postgresql://localhost:5433/togglegopayments
-    username: togglegouser
-    password: togglegopass
+    username: ${DB_USERNAME:togglegouser}
+    password: ${DB_PASSWORD:[password]}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:

@@ -4,6 +4,19 @@ server:
 spring:
   application:
     name: ingress-service
+  datasource:
+    username: ${DB_USERNAME:togglegouser}
+    password: ${DB_PASSWORD:[password]}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:togglegouser}
+    password: ${RABBITMQ_PASSWORD:[password]}
 
 logging:
   level:
@@ -11,4 +24,3 @@ logging:
     com.togglegopayments: DEBUG
   pattern:
     json: true
-

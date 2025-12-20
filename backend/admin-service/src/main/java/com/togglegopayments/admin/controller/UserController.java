@@ -36,7 +36,7 @@ public class UserController {
     }
 
     @GetMapping
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "List users with pagination")
     public ResponseEntity<PageResponse<Map<String, Object>>> listUsers(
             @RequestParam(value = "page", defaultValue = "0") int page,
@@ -63,7 +63,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Get user details")
     public ResponseEntity<Map<String, Object>> getUser(@PathVariable UUID id) {
         String tenantId = TenantContext.getCurrentTenantId();
@@ -84,7 +84,7 @@ public class UserController {
     }
 
     @PostMapping
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Create user")
     public ResponseEntity<Map<String, Object>> createUser(@RequestBody CreateUserRequest request) {
         String tenantId = TenantContext.getCurrentTenantId();
@@ -109,7 +109,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Update user")
     public ResponseEntity<Map<String, Object>> updateUser(
             @PathVariable UUID id,
@@ -131,7 +131,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}/roles")
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Assign roles to user")
     public ResponseEntity<Map<String, Object>> assignRoles(
             @PathVariable UUID id,
@@ -150,7 +150,7 @@ public class UserController {
     }
 
     @PostMapping("/{id}/reset-password")
-    // @PreAuthorize("hasRole('ADMIN')") // Temporarily disabled for development
+    @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "Reset user password")
     public ResponseEntity<Map<String, Object>> resetPassword(
             @PathVariable UUID id,
@@ -174,34 +174,23 @@ public class UserController {
     public ResponseEntity<PageResponse<Map<String, Object>>> getPendingApprovalUsers(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size) {
-        logger.info("getPendingApprovalUsers called with page={}, size={}", page, size);
         try {
-            // Check if user is SUPER_ADMIN - if so, allow viewing all tenants
             var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
-            logger.info("Authentication: {}", auth != null ? auth.getName() : "null");
-            if (auth != null) {
-                logger.info("Authorities: {}", auth.getAuthorities());
-            }
 
             boolean isSuperAdmin = auth != null && auth.getAuthorities()
                     .stream()
                     .anyMatch(
                             a -> a.getAuthority().equals("ROLE_SUPER_ADMIN") || a.getAuthority().equals("SUPER_ADMIN"));
-            logger.info("Is SUPER_ADMIN: {}", isSuperAdmin);
 
             String tenantId;
             try {
                 tenantId = TenantContext.getCurrentTenantId();
-                logger.info("Tenant ID from context: {}", tenantId);
             } catch (IllegalStateException e) {
-                // If no tenant in context, use default-tenant (for development)
                 tenantId = "default-tenant";
-                logger.info("No tenant in context, using default: {}", tenantId);
             }
 
             Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
             var result = userService.getPendingApprovalUsers(tenantId, pageable, isSuperAdmin);
-            logger.info("Returning {} pending users (total: {})", result.content().size(), result.totalElements());
             return ResponseEntity.ok(result);
         } catch (Exception e) {
             logger.error("Error fetching pending approval users", e);

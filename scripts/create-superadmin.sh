@@ -20,7 +20,7 @@ echo "Creating SUPER_ADMIN user: $EMAIL"
 echo "Logging in as default admin..."
 LOGIN_RESPONSE=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@togglegopayments.com","password":"admin123"}')
+  -d '{"email":"admin@togglegopayments.com","password":"[password]"}')
 
 TOKEN=$(echo $LOGIN_RESPONSE | python3 -c "import sys, json; print(json.load(sys.stdin)['token'])" 2>/dev/null)
 
