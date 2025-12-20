@@ -257,24 +257,30 @@ public class UserService {
                 tenantRepository.save(tenant);
                 logger.info("Activated tenant: {}", tenantId);
             }
-        } catch (Exception e) {
-            logger.error("Failed to activate tenant", e);
-        }
 
-        // Enable user in Keycloak if applicable
-        var tenant = authService.getCurrentTenant();
-        if (tenant.getKeycloakRealmId() != null && user.getKeycloakUserId() != null) {
-            try {
-                keycloakService.enableUser(tenant.getKeycloakRealmId(), user.getKeycloakUserId());
-                // Assign roles in Keycloak
-                if (roles != null) {
-                    for (Role role : roles) {
-                        keycloakService.assignRole(tenant.getKeycloakRealmId(), user.getKeycloakUserId(), role.name());
+            // Enable user in Keycloak if applicable
+            // Get tenant from repository using the user's tenantId (not from auth context)
+            if (tenant.getKeycloakRealmId() != null && user.getKeycloakUserId() != null) {
+                try {
+                    keycloakService.enableUser(tenant.getKeycloakRealmId(), user.getKeycloakUserId());
+                    // Assign roles in Keycloak
+                    if (roles != null) {
+                        for (Role role : roles) {
+                            keycloakService.assignRole(tenant.getKeycloakRealmId(), user.getKeycloakUserId(),
+                                    role.name());
+                        }
                     }
+                    logger.info("Enabled user in Keycloak: {}", user.getEmail());
+                } catch (Exception e) {
+                    // Log but don't fail - Keycloak might not be configured in dev
+                    logger.warn("Failed to enable user in Keycloak (this is OK in dev mode): {}", e.getMessage());
                 }
-            } catch (Exception e) {
-                // Log but don't fail
+            } else {
+                logger.debug("Skipping Keycloak integration - not configured for tenant: {}", tenantId);
             }
+        } catch (Exception e) {
+            logger.error("Failed to activate tenant or enable user in Keycloak", e);
+            // Don't throw - user is already approved in database
         }
     }
 

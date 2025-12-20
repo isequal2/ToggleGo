@@ -10,13 +10,14 @@ import java.util.UUID;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificationExecutor<User> {
-    
+
     Optional<User> findByTenantIdAndEmail(String tenantId, String email);
-    
+
+    Optional<User> findByEmail(String email);
+
     Optional<User> findByKeycloakUserId(String keycloakUserId);
-    
+
     Optional<User> findByTenantIdAndId(String tenantId, UUID id);
-    
+
     boolean existsByTenantIdAndEmail(String tenantId, String email);
 }
-
