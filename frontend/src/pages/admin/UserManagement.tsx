@@ -7,12 +7,14 @@ import Pagination from '../../components/common/Pagination'
 import RequirePermission from '../../components/common/RequirePermission'
 import { Permission } from '../../services/permissionService'
 import { useConfirmDialog } from '../../contexts/ConfirmDialogContext'
+import { useAuth } from '../../contexts/AuthContext'
 
 const AVAILABLE_ROLES = ['ADMIN', 'OPERATOR', 'VIEWER', 'BILLING_MANAGER']
 
 export default function UserManagement() {
   const queryClient = useQueryClient()
   const confirm = useConfirmDialog()
+  const { user: currentUser, startImpersonation } = useAuth()
   const [page, setPage] = useState(0)
   const [size] = useState(20)
   const [emailFilter, setEmailFilter] = useState<string>('')
@@ -179,6 +181,7 @@ export default function UserManagement() {
                   rejectMutation.mutate(user.id)
                 }
               }}
+              onImpersonate={currentUser?.roles?.includes('SUPER_ADMIN') ? (user) => startImpersonation(user.id, user.tenantId) : undefined}
             />
 
             <Pagination

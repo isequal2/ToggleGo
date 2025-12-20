@@ -79,8 +79,14 @@ public class DevAuthenticationFilter extends OncePerRequestFilter {
                         // Set in SecurityContext
                         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                        // Set tenant context from user's tenant
-                        com.togglegopayments.common.util.TenantContext.setTenantId(user.getTenantId());
+                        // Set tenant context from user's tenant only if not already set by header
+                        if (com.togglegopayments.common.util.TenantContext.getCurrentTenantIdOrNull() == null) {
+                            com.togglegopayments.common.util.TenantContext.setTenantId(user.getTenantId());
+                            logger.debug("Set default tenant context from user record: {}", user.getTenantId());
+                        } else {
+                            logger.debug("Tenant context already set to: {}",
+                                    com.togglegopayments.common.util.TenantContext.getCurrentTenantId());
+                        }
 
                         logger.debug("Dev authentication set for user: {} with roles: {} and tenant: {}",
                                 user.getEmail(), roles, user.getTenantId());

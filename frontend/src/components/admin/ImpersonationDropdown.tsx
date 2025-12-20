@@ -4,13 +4,13 @@ import { userService } from '../../services/userService'
 import { useQuery } from '@tanstack/react-query'
 
 export default function ImpersonationDropdown() {
-  const { user, impersonatingUser, startImpersonation, stopImpersonation } = useAuth()
+  const { user, impersonatingUser, originalUser, startImpersonation, stopImpersonation } = useAuth()
   const [isOpen, setIsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedUserId, setSelectedUserId] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const isSuperAdmin = user?.roles?.includes('SUPER_ADMIN')
+  const isSuperAdmin = user?.roles?.includes('SUPER_ADMIN') || originalUser?.roles?.includes('SUPER_ADMIN')
 
   // Fetch users for impersonation (only if superadmin)
   const { data: usersData } = useQuery({
@@ -86,7 +86,7 @@ export default function ImpersonationDropdown() {
         <div className="absolute right-0 mt-2 w-96 bg-white rounded-md shadow-lg z-50 border border-gray-200">
           <div className="p-4">
             <h3 className="text-sm font-semibold text-gray-900 mb-3">Impersonate User</h3>
-            
+
             <div className="mb-3">
               <input
                 type="text"
@@ -106,9 +106,8 @@ export default function ImpersonationDropdown() {
                   {usersData.content.map((u) => (
                     <label
                       key={u.id}
-                      className={`flex items-center p-2 rounded cursor-pointer hover:bg-gray-50 ${
-                        selectedUserId === u.id ? 'bg-blue-50' : ''
-                      }`}
+                      className={`flex items-center p-2 rounded cursor-pointer hover:bg-gray-50 ${selectedUserId === u.id ? 'bg-blue-50' : ''
+                        }`}
                     >
                       <input
                         type="radio"

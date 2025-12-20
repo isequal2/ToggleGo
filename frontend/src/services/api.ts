@@ -16,18 +16,34 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`
     }
 
-    // Get tenant ID from logged-in user's tenant info
-    const tenantData = localStorage.getItem('dev_tenant')
-    if (tenantData) {
+    // Get tenant ID from impersonation context if active, otherwise from dev_tenant
+    let tenantId = 'default-tenant'
+
+    // Check for impersonation first
+    const impersonationData = localStorage.getItem('impersonation_context')
+    if (impersonationData) {
       try {
-        const tenant = JSON.parse(tenantData)
-        config.headers['X-Tenant-ID'] = tenant.tenantId || 'default-tenant'
+        const impersonation = JSON.parse(impersonationData)
+        if (impersonation.impersonatedTenant && impersonation.impersonatedTenant.tenantId) {
+          tenantId = impersonation.impersonatedTenant.tenantId
+        }
       } catch (e) {
-        config.headers['X-Tenant-ID'] = 'default-tenant'
+        console.error('Error parsing impersonation context', e)
       }
     } else {
-      config.headers['X-Tenant-ID'] = 'default-tenant'
+      // Otherwise get from logged-in user's tenant info
+      const tenantData = localStorage.getItem('dev_tenant')
+      if (tenantData) {
+        try {
+          const tenant = JSON.parse(tenantData)
+          tenantId = tenant.tenantId || 'default-tenant'
+        } catch (e) {
+          console.error('Error parsing tenant data', e)
+        }
+      }
     }
+
+    config.headers['X-Tenant-ID'] = tenantId
 
     return config
   },
