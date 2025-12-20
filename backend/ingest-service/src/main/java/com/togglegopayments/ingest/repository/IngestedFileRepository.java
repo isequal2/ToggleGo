@@ -10,10 +10,12 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface IngestedFileRepository extends JpaRepository<IngestedFile, UUID>, JpaSpecificationExecutor<IngestedFile> {
-    
-    Optional<IngestedFile> findByTenantIdAndFileHash(String tenantId, String fileHash);
-    
-    java.util.List<IngestedFile> findByTenantIdOrderByCreatedAtDesc(String tenantId);
-}
+public interface IngestedFileRepository
+        extends JpaRepository<IngestedFile, UUID>, JpaSpecificationExecutor<IngestedFile> {
 
+    Optional<IngestedFile> findByTenantIdAndFileHash(String tenantId, String fileHash);
+
+    List<IngestedFile> findByTenantIdOrderByCreatedAtDesc(String tenantId);
+
+    List<IngestedFile> findByTenantId(String tenantId);
+}

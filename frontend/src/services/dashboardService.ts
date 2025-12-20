@@ -1,11 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'X-Tenant-ID': 'default-tenant' // Will be replaced by auth context
-  }
-})
+import api from './api'
 
 export interface DashboardStats {
   totalFiles: number

@@ -1,11 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'X-Tenant-ID': 'default-tenant' // Default tenant for development
-  }
-})
+import api from './api'
 
 export interface FileInfo {
   fileId: string
@@ -42,13 +35,12 @@ export const ingestService = {
     formData.append('file', file)
     const response = await api.post('/ingest/files', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
-        'X-Tenant-ID': 'default-tenant'
+        'Content-Type': 'multipart/form-data'
       }
     })
     return response.data
   },
-  
+
   async listFiles(page: number = 0, size: number = 20, status?: string, fileName?: string): Promise<PageResponse<FileInfo>> {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -56,7 +48,7 @@ export const ingestService = {
     })
     if (status) params.append('status', status)
     if (fileName) params.append('fileName', fileName)
-    
+
     const response = await api.get(`/ingest/files?${params.toString()}`)
     return response.data
   },

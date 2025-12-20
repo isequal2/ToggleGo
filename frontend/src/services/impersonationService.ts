@@ -1,13 +1,5 @@
-import axios from 'axios'
 import { User, Tenant } from './authService'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface ImpersonationContext {
   impersonatedUser: User

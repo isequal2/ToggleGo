@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant' // Default tenant for development
-  }
-})
+import api from './api'
 
 export interface BankMapping {
   id: string

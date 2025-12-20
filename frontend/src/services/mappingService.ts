@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface Mapping {
   id: string
@@ -38,7 +30,7 @@ export const mappingService = {
     const response = await api.post('/mappings', { bankId, mappingDefinition })
     return response.data
   },
-  
+
   async listMappings(page: number = 0, size: number = 20, bankId?: string, isActive?: boolean): Promise<PageResponse<Mapping>> {
     const params = new URLSearchParams({
       page: page.toString(),
@@ -46,16 +38,16 @@ export const mappingService = {
     })
     if (bankId) params.append('bankId', bankId)
     if (isActive !== undefined) params.append('isActive', isActive.toString())
-    
+
     const response = await api.get(`/mappings?${params.toString()}`)
     return response.data
   },
-  
+
   async getMappings(bankId: string): Promise<Mapping[]> {
     const response = await api.get(`/mappings/${bankId}`)
     return response.data
   },
-  
+
   async getMappingVersion(bankId: string, version: number): Promise<MappingDetail> {
     const response = await api.get(`/mappings/${bankId}/versions/${version}`)
     return response.data

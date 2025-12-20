@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface Conversion {
   id: string
@@ -51,7 +43,7 @@ export const conversionService = {
     })
     if (bankId) params.append('bankId', bankId)
     if (status) params.append('status', status)
-    
+
     const response = await api.get(`/transform/conversions?${params.toString()}`)
     return response.data
   },

@@ -1,12 +1,4 @@
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: '/api/v1',
-  headers: {
-    'Content-Type': 'application/json',
-    'X-Tenant-ID': 'default-tenant'
-  }
-})
+import api from './api'
 
 export interface UsageStats {
   filesProcessed: number
@@ -34,7 +26,7 @@ export const billingService = {
     const params = new URLSearchParams()
     if (month) params.append('month', month.toString())
     if (year) params.append('year', year.toString())
-    
+
     const response = await api.get(`/billing/usage?${params.toString()}`)
     return response.data
   },
@@ -43,7 +35,7 @@ export const billingService = {
     const params = new URLSearchParams()
     if (month) params.append('month', month.toString())
     if (year) params.append('year', year.toString())
-    
+
     const response = await api.get(`/billing/charges?${params.toString()}`)
     return response.data
   }
